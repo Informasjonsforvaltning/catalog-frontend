@@ -18,6 +18,7 @@ type Props = {
   referenceData: DataServiceReferenceData;
   language: string;
   searchEnv: string;
+  fdkBaseURI: string;
 };
 
 const keywordLanguages: ISOLanguage[] = ["nb", "nn", "en"];
@@ -27,6 +28,7 @@ export const LeftColumn = ({
   referenceData,
   language,
   searchEnv,
+  fdkBaseURI,
 }: Props) => {
   const allKeywords = keywordLanguages
     .flatMap((lang) => {
@@ -156,6 +158,7 @@ export const LeftColumn = ({
           <DatasetList
             datasetURIs={dataService.servesDataset}
             searchEnv={searchEnv}
+            fdkBaseURI={fdkBaseURI}
             language={language}
           />
         </InfoCard.Item>
