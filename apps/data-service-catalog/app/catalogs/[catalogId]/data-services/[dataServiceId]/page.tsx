@@ -99,6 +99,7 @@ const EditDataServicePage = withReadProtectedPage(
             hasWritePermission={hasWritePermission}
             referenceData={referenceData}
             searchEnv={searchEnv}
+            fdkBaseURI={process.env.FDK_BASE_URI ?? ""}
           />
         </div>
       </>

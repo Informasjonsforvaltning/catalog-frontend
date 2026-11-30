@@ -5,10 +5,16 @@ import { useSearchDatasetsByUri } from "@catalog-frontend/ui";
 type Props = {
   datasetURIs: string[] | undefined;
   searchEnv: string;
+  fdkBaseURI: string;
   language: string;
 };
 
-export const DatasetList = ({ datasetURIs, searchEnv, language }: Props) => {
+export const DatasetList = ({
+  datasetURIs,
+  searchEnv,
+  fdkBaseURI,
+  language,
+}: Props) => {
   const { data: datasets } = useSearchDatasetsByUri(
     searchEnv,
     datasetURIs || [],
@@ -24,13 +30,16 @@ export const DatasetList = ({ datasetURIs, searchEnv, language }: Props) => {
       }}
     >
       {datasetURIs?.map((uri, index) => {
-        return uri ? (
+        if (!uri) return null;
+        const match = matchDataset(uri);
+        const label = getTranslateText(match?.title, language) || uri;
+        return (
           <List.Item key={`dataset-${index}`}>
-            <Link href={uri}>
-              {getTranslateText(matchDataset(uri)?.title, language) || uri}
+            <Link href={match ? `${fdkBaseURI}/datasets/${match.id}` : uri}>
+              {label}
             </Link>
           </List.Item>
-        ) : null;
+        );
       })}
     </List.Unordered>
   );

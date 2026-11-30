@@ -23,6 +23,7 @@ interface dataServiceDetailsPageProps {
   hasWritePermission: boolean;
   referenceData: DataServiceReferenceData;
   searchEnv: string;
+  fdkBaseURI: string;
 }
 
 const DataServiceDetailsPageClient = ({
@@ -32,6 +33,7 @@ const DataServiceDetailsPageClient = ({
   hasWritePermission,
   referenceData,
   searchEnv,
+  fdkBaseURI,
 }: dataServiceDetailsPageProps) => {
   const [language, setLanguage] = useState("nb");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -108,6 +110,7 @@ const DataServiceDetailsPageClient = ({
             referenceData={referenceData}
             language={language}
             searchEnv={searchEnv}
+            fdkBaseURI={fdkBaseURI}
           />
         </DetailsPageLayout.Left>
         <DetailsPageLayout.Right>
