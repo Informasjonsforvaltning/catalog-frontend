@@ -59,7 +59,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: commonurl
-                  key: SERVICE_CATALOG_BASE_URI
+                  key: SERVICE_CATALOG_HOST
             - name: RECORDS_OF_PROCESSING_ACTIVITIES_GUI_BASE_URI
               valueFrom:
                 secretKeyRef:
@@ -79,12 +79,12 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: commonurl
-                  key: CONCEPT_CATALOG_BASE_URI
+                  key: CONCEPT_CATALOG_HOST
             - name: DATA_SERVICE_CATALOG_BASE_URI
               valueFrom:
                 secretKeyRef:
                   name: commonurl
-                  key: DATA_SERVICE_CATALOG_BASE_URI
+                  key: DATA_SERVICE_CATALOG_HOST
             - name: DATA_SERVICE_CATALOG_FRONTEND
               valueFrom:
                 secretKeyRef:
@@ -94,7 +94,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: commonurl
-                  key: DATASET_CATALOG_BASE_URI
+                  key: DATASET_CATALOG_HOST
             - name: CONCEPT_CATALOG_FRONTEND
               valueFrom:
                 secretKeyRef:

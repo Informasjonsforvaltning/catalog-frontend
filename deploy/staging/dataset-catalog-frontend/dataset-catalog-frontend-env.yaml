@@ -69,7 +69,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: commonurl
-                  key: DATASET_CATALOG_BASE_URI
+                  key: DATASET_CATALOG_HOST
             - name: CATALOG_PORTAL_BASE_URI
               valueFrom:
                 secretKeyRef:

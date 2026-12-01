@@ -69,7 +69,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: commonurl
-                  key: CATALOG_BACKEND_BASE_URI
+                  key: CATALOG_BACKEND_HOST
             - name: CATALOG_PORTAL_BASE_URI
               valueFrom:
                 secretKeyRef:
