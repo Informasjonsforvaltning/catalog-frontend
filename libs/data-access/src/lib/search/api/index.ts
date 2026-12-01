@@ -15,7 +15,7 @@ const searchApi = ({
   path: string;
   searchOperation?: SearchOperation;
 }) => {
-  return fetch(`${process.env.FDK_SEARCH_SERVICE_BASE_URI}/search${path}`, {
+  return fetch(`${process.env.FDK_SEARCH_SERVICE_HOST}/search${path}`, {
     headers: {
       "Content-Type": "application/json",
     },

@@ -34,12 +34,12 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: commonurl
-                  key: CONCEPT_CATALOG_BASE_URI
+                  key: CONCEPT_CATALOG_HOST
             - name: CATALOG_COMMENTS_SERVICE_BASE_URI
               valueFrom:
                 secretKeyRef:
                   name: commonurl
-                  key: CATALOG_COMMENTS_SERVICE_BASE_URI
+                  key: CATALOG_COMMENTS_SERVICE_HOST
             - name: CATALOG_HISTORY_SERVICE_BASE_URI
               valueFrom:
                 secretKeyRef:
@@ -65,6 +65,11 @@ spec:
                 secretKeyRef:
                   name: commonurl
                   key: FDK_SEARCH_SERVICE_BASE_URI
+            - name: FDK_SEARCH_SERVICE_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: commonurl
+                  key: FDK_SEARCH_SERVICE_HOST
             - name: REFERENCE_DATA_BASE_URI
               valueFrom:
                 secretKeyRef:

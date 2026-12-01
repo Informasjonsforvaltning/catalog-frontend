@@ -34,12 +34,12 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: commonurl
-                  key: SERVICE_CATALOG_BASE_URI
+                  key: SERVICE_CATALOG_HOST
             - name: CATALOG_COMMENTS_SERVICE_BASE_URI
               valueFrom:
                 secretKeyRef:
                   name: commonurl
-                  key: CATALOG_COMMENTS_SERVICE_BASE_URI
+                  key: CATALOG_COMMENTS_SERVICE_HOST
             - name: CATALOG_HISTORY_SERVICE_BASE_URI
               valueFrom:
                 secretKeyRef:
