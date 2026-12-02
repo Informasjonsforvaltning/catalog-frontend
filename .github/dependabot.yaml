@@ -6,6 +6,10 @@ updates:
     schedule:
       interval: "weekly"
       day: "sunday"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
 
   # Maintain dependencies for npm
   - package-ecosystem: "npm"
@@ -13,10 +17,35 @@ updates:
     schedule:
       interval: "weekly"
       day: "sunday"
+    open-pull-requests-limit: 10
+    # A dependency is placed in the first group it matches.
+    groups:
+      # All security updates in one PR
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      # NX packages must be upgraded together (and with `nx migrate` for majors)
+      nx:
+        patterns:
+          - "nx"
+          - "@nx/*"
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+        patterns:
+          - "*"
+      # Major updates not covered above get their own PRs
 
-  # Configuration for Dockerfile
+  # Configuration for Dockerfiles
   - package-ecosystem: "docker"
-    directory: "/"
+    directories:
+      - "/apps/*"
     schedule:
       interval: "weekly"
       day: "sunday"
+    groups:
+      docker:
+        patterns:
+          - "*"
