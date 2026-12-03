@@ -8741,7 +8741,7 @@ __metadata:
     fast-json-patch: "npm:^3.1.2"
     formik: "npm:^2.4.9"
     globals: "npm:^16.5.0"
-    graphql: "npm:^16.14.0"
+    graphql: "npm:^17.1.0"
     html-react-parser: "npm:^5.2.17"
     husky: "npm:^9.1.7"
     immer: "npm:^10.2.0"
@@ -11598,10 +11598,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"graphql@npm:^16.14.0":
-  version: 16.14.0
-  resolution: "graphql@npm:16.14.0"
-  checksum: 10/019bed00a1d62c90d38bd8971f827af9be479bd1935ac990b62edce8dbe5d9e1d93cae72e986199fdeb7108ee83e3f73c7492989ec08fcaf446b6bd79d533741
+"graphql@npm:^17.1.0":
+  version: 17.1.0
+  resolution: "graphql@npm:17.1.0"
+  checksum: 10/8b64da761e4ac5bc671c8f40badea6e6c266665e2ac06d9f77804196b578ea3a60118469b1b86999d5a791f87b288f55f7c9cb7e35e869e2fb0aa4d7057c76de
   languageName: node
   linkType: hard
 
