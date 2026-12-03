@@ -14,6 +14,7 @@ import {
   Tag,
 } from "@catalog-frontend/ui";
 import ConceptForm from "@concept-catalog/components/concept-form";
+import { SkippedOperationsAlert } from "./skipped-operations-alert";
 import { getTranslatedStatus } from "@concept-catalog/utils/change-request";
 import {
   acceptChangeRequestAction,
@@ -25,6 +26,7 @@ export const AcceptConceptFormClient = ({
   organization,
   changeRequest,
   changeRequestAsConcept,
+  hasSkippedOperations,
   originalConcept,
   conceptStatuses,
   codeListsResult,
@@ -245,6 +247,7 @@ export const AcceptConceptFormClient = ({
           </Button>
         )}
       </ButtonBar>
+      {hasSkippedOperations && <SkippedOperationsAlert />}
       <ConceptForm
         autoSave={false}
         catalogId={organization.organizationId}

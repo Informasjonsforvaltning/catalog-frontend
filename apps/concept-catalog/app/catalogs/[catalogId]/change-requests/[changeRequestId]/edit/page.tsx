@@ -22,12 +22,12 @@ import {
   DesignBanner,
 } from "@catalog-frontend/ui";
 import {
+  applyPatchSafely,
   conceptIsHigherVersion,
   localization,
   validUUID,
   prepareStatusList,
 } from "@catalog-frontend/utils";
-import jsonpatch from "fast-json-patch";
 import { withReadProtectedPage } from "@concept-catalog/utils/auth";
 import { EditConceptFormClient } from "./edit-concept-form-client";
 
@@ -89,11 +89,11 @@ const ChangeRequestEditPage = withReadProtectedPage(
           })
         : undefined;
 
-    const changeRequestAsConcept: Concept = jsonpatch.applyPatch(
-      jsonpatch.deepClone(originalConcept || baselineConcept),
-      jsonpatch.deepClone(changeRequest.operations),
-      false,
-    ).newDocument;
+    const { newDocument: changeRequestAsConcept, skippedOperations } =
+      applyPatchSafely<Concept>(
+        originalConcept || baselineConcept,
+        changeRequest.operations,
+      );
 
     const breadcrumbList: BreadcrumbType[] = [
       {
@@ -146,6 +146,7 @@ const ChangeRequestEditPage = withReadProtectedPage(
           originalConcept={originalConcept}
           changeRequest={changeRequest}
           changeRequestAsConcept={changeRequestAsConcept}
+          hasSkippedOperations={skippedOperations.length > 0}
           conceptStatuses={conceptStatuses}
           codeListsResult={codeListsResult}
           fieldsResult={fieldsResult}

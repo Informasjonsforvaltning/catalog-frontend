@@ -16,6 +16,7 @@ import {
   updateDefinitionsIfEgendefinert,
 } from "@catalog-frontend/utils";
 import ConceptForm from "@concept-catalog/components/concept-form";
+import { SkippedOperationsAlert } from "../skipped-operations-alert";
 import { updateChangeRequestAction } from "@concept-catalog/app/actions/change-requests/actions";
 import { conceptJsonPatchOperations } from "@concept-catalog/utils/json-patch";
 
@@ -23,6 +24,7 @@ export const EditConceptFormClient = ({
   organization,
   changeRequest,
   changeRequestAsConcept,
+  hasSkippedOperations,
   originalConcept,
   conceptStatuses,
   codeListsResult,
@@ -182,6 +184,7 @@ export const EditConceptFormClient = ({
           </Button>
         )}
       </ButtonBar>
+      {hasSkippedOperations && <SkippedOperationsAlert editing />}
       <ConceptForm
         afterSubmit={handleAfterSubmit}
         autoSaveId={changeRequest.id}

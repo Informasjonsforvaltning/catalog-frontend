@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  applyPatchSafely,
   conceptIsHigherVersion,
   getValidSession,
   hasOrganizationWritePermission,
@@ -17,12 +18,60 @@ import {
   updateChangeRequest,
 } from "@catalog-frontend/data-access";
 import { updateTag } from "next/cache";
-import jsonpatch from "fast-json-patch";
 import {
   ChangeRequest,
   ChangeRequestUpdateBody,
   Concept,
+  JsonPatchOperation,
 } from "@catalog-frontend/types";
+
+async function loadChangeRequestPatch(
+  catalogId: string,
+  changeRequestId: string,
+  accessToken: string,
+) {
+  const changeRequest: ChangeRequest = await getChangeRequest(
+    catalogId,
+    changeRequestId,
+    accessToken,
+  ).then((response) => {
+    if (!response.ok) {
+      throw new Error(
+        `Error when fetching change request. Response status: ${response.status}`,
+      );
+    }
+    return response.json();
+  });
+
+  const baselineConcept: Concept = {
+    id: null,
+    ansvarligVirksomhet: { id: catalogId },
+    seOgså: [],
+  };
+
+  const originalConcept =
+    changeRequest.conceptId && validUUID(changeRequest.conceptId)
+      ? await getConceptRevisions(
+          `${changeRequest.conceptId}`,
+          accessToken,
+        ).then((response) => {
+          if (response.ok) {
+            return response.json().then((revisions: Concept[]) => {
+              return revisions.reduce(function (prev, current) {
+                return conceptIsHigherVersion(prev, current) ? prev : current;
+              });
+            });
+          } else throw new Error("Error when searching for original concept");
+        })
+      : undefined;
+
+  const patch = applyPatchSafely<Concept, JsonPatchOperation>(
+    originalConcept || baselineConcept,
+    changeRequest.operations,
+  );
+
+  return { changeRequest, ...patch };
+}
 
 async function getChangeRequestAsConcept(
   catalogId: string,
@@ -35,47 +84,13 @@ async function getChangeRequestAsConcept(
   if (!validOrganizationNumber(catalogId)) throw new Error("Invalid catalogId");
   if (!validUUID(changeRequestId)) throw new Error("Invalid changeRequestId");
 
-  const changeRequest: ChangeRequest = await getChangeRequest(
+  const { newDocument } = await loadChangeRequestPatch(
     catalogId,
     changeRequestId,
     session.accessToken,
-  )
-    .then((response) => {
-      return response.json();
-    })
-    .catch((error) => {
-      throw error;
-    });
+  );
 
-  const baselineConcept: Concept = {
-    id: null,
-    ansvarligVirksomhet: { id: catalogId },
-    seOgså: [],
-  };
-
-  const originalConcept =
-    changeRequest.conceptId && validUUID(changeRequest.conceptId)
-      ? await getConceptRevisions(
-          `${changeRequest.conceptId}`,
-          session.accessToken,
-        ).then((response) => {
-          if (response.ok) {
-            return response.json().then((revisions: Concept[]) => {
-              return revisions.reduce(function (prev, current) {
-                return conceptIsHigherVersion(prev, current) ? prev : current;
-              });
-            });
-          } else throw new Error("Error when searching for original concept");
-        })
-      : undefined;
-
-  const changeRequestAsConcept: Concept = jsonpatch.applyPatch(
-    jsonpatch.deepClone(originalConcept || baselineConcept),
-    jsonpatch.deepClone(changeRequest.operations),
-    false,
-  ).newDocument;
-
-  return changeRequestAsConcept;
+  return newDocument;
 }
 
 export async function createChangeRequestAction(
@@ -152,9 +167,48 @@ export async function acceptChangeRequestAction(
     throw new Error("User does not have write permission for this catalog");
 
   try {
-    await acceptChangeRequest(catalogId, changeRequestId, session.accessToken);
+    const { changeRequest, appliedOperations, skippedOperations } =
+      await loadChangeRequestPatch(
+        catalogId,
+        changeRequestId,
+        session.accessToken,
+      );
+
+    if (changeRequest.status === "OPEN" && skippedOperations.length > 0) {
+      const updateResponse = await updateChangeRequest(
+        {
+          conceptId: changeRequest.conceptId ?? null,
+          operations: appliedOperations,
+          title: changeRequest.title,
+        },
+        catalogId,
+        changeRequestId,
+        session.accessToken,
+      );
+      if (!updateResponse.ok) {
+        throw new Error(
+          `Error when removing invalid operations from change request. Response status: ${
+            updateResponse.status
+          }, message: ${await updateResponse.text()}`,
+        );
+      }
+    }
+
+    const response = await acceptChangeRequest(
+      catalogId,
+      changeRequestId,
+      session.accessToken,
+    );
+    if (!response.ok) {
+      throw new Error(
+        `Error when accepting change request. Response status: ${
+          response.status
+        }, message: ${await response.text()}`,
+      );
+    }
   } catch (error) {
-    throw new Error(error);
+    console.error(error);
+    throw error;
   } finally {
     updateTag("concept-change-requests");
     updateTag("concept-change-request");
