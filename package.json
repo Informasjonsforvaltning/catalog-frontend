@@ -82,7 +82,7 @@
     "@nx/react": "22.7.10",
     "@nx/web": "22.7.10",
     "@nx/workspace": "22.7.10",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "~1.59.1",
     "@svgr/webpack": "^8.1.0",
     "@swc-node/register": "~1.12.1",
     "@swc/core": "1.16.22",
@@ -108,7 +108,7 @@
     "kill-port": "^2.0.1",
     "lint-staged": "^16.4.0",
     "nx": "22.7.10",
-    "playwright-core": "^1.65.2",
+    "playwright-core": "~1.59.1",
     "playwright-ctrf-json-reporter": "^0.0.29",
     "prettier": "3.8.3",
     "ts-jest": "^29.4.15",
@@ -171,8 +171,8 @@
     "terser": "^5.51.4",
     "minimatch@^9.0.4": "^11.0.10",
     "minimatch@^10.0.0": "^11.0.10",
-    "minimatch@10.2.5": "^11.0.10",
-    "minimatch@^10.2.2": "^11.0.10"
+    "minimatch@^10.2.2": "^11.0.10",
+    "glob@^13.0.6": "^14.0.6"
   },
   "packageManager": "yarn@4.9.2"
 }

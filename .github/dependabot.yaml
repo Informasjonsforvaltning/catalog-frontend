@@ -18,6 +18,10 @@ updates:
       interval: "weekly"
       day: "sunday"
     open-pull-requests-limit: 10
+    ignore:
+      # Keep @types/node in line with the Node runtime (node:22 in the Dockerfiles)
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     # A dependency is placed in the first group it matches.
     groups:
       # All security updates in one PR
@@ -45,6 +49,10 @@ updates:
     schedule:
       interval: "weekly"
       day: "sunday"
+    ignore:
+      # Node major upgrades (LTS) are done deliberately, together with @types/node
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
     groups:
       docker:
         patterns:
