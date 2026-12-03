@@ -218,7 +218,7 @@ export const DistributionDetailsCard = ({
                       <Table.Head>
                         <Table.Row>
                           <Table.HeaderCell>
-                            {localization.datasetForm.fieldLabel.accessServices}
+                            {localization.title}
                           </Table.HeaderCell>
                           <Table.HeaderCell>
                             {localization.publisher}
