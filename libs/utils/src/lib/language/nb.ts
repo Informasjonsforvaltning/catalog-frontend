@@ -530,6 +530,13 @@ ___Merk:__ Maksimal filstørrelse for opplastning er {0} MB. CSV/JSON-filer kan 
         paragraph:
           "Skjemaet inneholder bare utvalgte felt om begrepet. Når du har sendt inn forslag til endring må det godkjennes av en skrivebruker.",
       },
+      skippedOperations: {
+        heading: "Deler av endringsforslaget vises ikke",
+        paragraph:
+          "Begrepet er endret etter at endringsforslaget ble laget, og noen av endringene i forslaget kan ikke lenger brukes på begrepet. Disse endringene er skjult, og blir fjernet fra forslaget hvis det godtas.",
+        editParagraph:
+          "Begrepet er endret etter at endringsforslaget ble laget, og noen av endringene i forslaget kan ikke lenger brukes på begrepet. Disse endringene er skjult, og blir fjernet fra forslaget når du lagrer.",
+      },
     },
 
     status: {

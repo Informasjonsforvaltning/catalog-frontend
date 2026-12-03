@@ -9,6 +9,7 @@ export * from "./lib/concept";
 export * from "./lib/date/format";
 export * from "./lib/duration/duration";
 export * from "./lib/functions";
+export * from "./lib/json-patch";
 export * from "./lib/language/localization";
 export * from "./lib/language/translateText";
 export * from "./lib/object-manipulation";
