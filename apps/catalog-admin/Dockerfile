@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:25-alpine
 WORKDIR /app
 COPY .yarnrc.yml yarn.lock dist/apps/catalog-admin ./
 ARG NODE_ENV
