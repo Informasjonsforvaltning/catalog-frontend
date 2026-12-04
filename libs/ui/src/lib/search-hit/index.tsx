@@ -3,7 +3,7 @@ import styles from "./search-hit.module.css";
 import Link from "next/link";
 import { ReactNode } from "react";
 import { Url } from "next/dist/shared/lib/router/router";
-import { MarkdownComponent } from "@catalog-frontend/ui";
+import { Markdown } from "@fellesdatakatalog/ui";
 
 interface Props {
   title: string;
@@ -40,7 +40,7 @@ const SearchHit = ({
       {content}
       {description && (
         <div className={styles.description}>
-          <MarkdownComponent>{description.toString()}</MarkdownComponent>
+          <Markdown>{description.toString()}</Markdown>
         </div>
       )}
       {labels}

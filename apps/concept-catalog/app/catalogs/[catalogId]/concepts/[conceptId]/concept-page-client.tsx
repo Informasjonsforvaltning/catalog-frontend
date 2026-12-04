@@ -25,8 +25,8 @@ import {
   LinkButton,
   HelpMarkdown,
   ConfirmModal,
-  MarkdownComponent,
 } from "@catalog-frontend/ui";
+import { Markdown } from "@fellesdatakatalog/ui";
 import {
   localization,
   getTranslateText as translate,
@@ -937,12 +937,12 @@ export const ConceptPageClient = ({
       <ConfirmModal
         title={localization.concept.deleteConcept}
         content={
-          <MarkdownComponent>
+          <Markdown>
             {`${localization.formatString(
               localization.concept.confirmDelete,
               `${getTranslateText(concept.anbefaltTerm?.navn)}`,
             )}`}
-          </MarkdownComponent>
+          </Markdown>
         }
         successButtonText={localization.button.delete}
         onSuccess={() => handleDeleteConcept()}

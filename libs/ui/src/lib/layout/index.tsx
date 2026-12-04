@@ -9,6 +9,7 @@ import ErrorBoundary from "../error-boundry";
 import "./global.css";
 import "@digdir/designsystemet-css";
 import "@digdir/designsystemet-css/theme";
+import "@fellesdatakatalog/ui/dist/styles.css";
 import style from "./layout.module.css";
 
 interface LayoutProps {

@@ -17,11 +17,8 @@ import {
 import { Organization } from "@catalog-frontend/types";
 import OrganizationCombo from "./components/organization-combobox";
 import { redirect } from "next/navigation";
-import {
-  ServiceMessages,
-  TermsOfUseAlert,
-  MarkdownComponent,
-} from "@catalog-frontend/ui";
+import { ServiceMessages, TermsOfUseAlert } from "@catalog-frontend/ui";
+import { Markdown } from "@fellesdatakatalog/ui";
 import { Alert, Heading } from "@digdir/designsystemet-react";
 import styles from "./catalogs.module.css";
 import { CatalogCard } from "./components/catalog-card";
@@ -80,9 +77,7 @@ const CatalogsPage = async (props: {
           <Heading level={2} data-size="xs">
             {localization.alert.noOrganizationAvailable.heading}
           </Heading>
-          <MarkdownComponent>
-            {localization.alert.noOrganizationAvailable.text}
-          </MarkdownComponent>
+          <Markdown>{localization.alert.noOrganizationAvailable.text}</Markdown>
         </Alert>
       ) : null}
       {currentOrganization && (

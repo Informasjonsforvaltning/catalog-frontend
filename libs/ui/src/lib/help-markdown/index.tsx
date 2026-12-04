@@ -1,9 +1,9 @@
 "use client";
 
 import { ButtonHTMLAttributes, forwardRef } from "react";
-import Markdown, { Components } from "react-markdown";
 import classNames from "classnames";
 import { Link, Popover } from "@digdir/designsystemet-react";
+import { Markdown } from "@fellesdatakatalog/ui";
 import type { Placement } from "@floating-ui/react";
 import styles from "./help-markdown.module.scss";
 
@@ -20,22 +20,6 @@ export type HelpTextProps = {
 
   severity?: "info" | "warning" | "danger";
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color">;
-
-const markdownComponents: Partial<Components> = {
-  a: ({ node, href, children, ...props }) => {
-    const targetBlank =
-      href?.startsWith("http://") || href?.startsWith("https://");
-    return (
-      <Link
-        href={href}
-        {...(targetBlank ? { target: "_blank" } : {})}
-        {...props}
-      >
-        {children}
-      </Link>
-    );
-  },
-};
 
 export const HelpMarkdown = forwardRef<HTMLButtonElement, HelpTextProps>(
   function HelpMarkdown(
@@ -54,7 +38,32 @@ export const HelpMarkdown = forwardRef<HTMLButtonElement, HelpTextProps>(
         <Popover data-size="sm" placement={placement} data-color={severity}>
           {typeof children === "string" ? (
             <div className={styles.markdownContent}>
-              <Markdown components={markdownComponents}>{children}</Markdown>
+              <Markdown
+                locale="nb"
+                components={{
+                  a: ({
+                    node: _node,
+                    href,
+                    children: linkChildren,
+                    ...props
+                  }) => {
+                    const targetBlank =
+                      href?.startsWith("http://") ||
+                      href?.startsWith("https://");
+                    return (
+                      <Link
+                        href={href}
+                        {...(targetBlank ? { target: "_blank" } : {})}
+                        {...props}
+                      >
+                        {linkChildren}
+                      </Link>
+                    );
+                  },
+                }}
+              >
+                {children}
+              </Markdown>
             </div>
           ) : (
             children

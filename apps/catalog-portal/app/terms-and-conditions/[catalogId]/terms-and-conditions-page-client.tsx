@@ -5,7 +5,8 @@ import { localization } from "@catalog-frontend/utils";
 import { Terms, TermsAcceptation } from "@catalog-frontend/types";
 import parse from "html-react-parser";
 import styles from "./terms-and-conditions-page.module.css";
-import { Button, Link, MarkdownComponent } from "@catalog-frontend/ui";
+import { Button, Link } from "@catalog-frontend/ui";
+import { Markdown } from "@fellesdatakatalog/ui";
 import { useState } from "react";
 import { acceptTermsAndConditions } from "@catalog-portal/app/actions";
 
@@ -44,7 +45,7 @@ const TermsAndConditionsPageClient = ({
       <Heading level={1}>{localization.termsOfUse.heading}</Heading>
       {latestIsAccepted && (
         <Alert data-color="success" data-size="sm">
-          <MarkdownComponent>
+          <Markdown>
             {
               localization.formatString(
                 localization.termsOfUse.acceptedByAndWhen,
@@ -52,14 +53,12 @@ const TermsAndConditionsPageClient = ({
                 new Date(acceptation.acceptDate).toLocaleDateString(),
               ) as string
             }
-          </MarkdownComponent>
+          </Markdown>
         </Alert>
       )}
       {!latestIsAccepted && !hasAdminPermission && (
         <Alert data-color="warning" data-size="sm" className={styles.alert}>
-          <MarkdownComponent>
-            {localization.termsOfUse.adminPermissionNeeded}
-          </MarkdownComponent>
+          <Markdown>{localization.termsOfUse.adminPermissionNeeded}</Markdown>
         </Alert>
       )}
       <div className={styles.terms}>{parse(latestTerms.text)}</div>
