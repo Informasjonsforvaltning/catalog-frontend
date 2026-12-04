@@ -39,6 +39,7 @@
     "@digdir/designsystemet-css": "1.11.1",
     "@digdir/designsystemet-react": "1.11.1",
     "@fellesdatakatalog/icons": "^0.8.5",
+    "@fellesdatakatalog/ui": "^1.0.65",
     "@navikt/aksel-icons": "^8.24.0",
     "@tanstack/react-query": "^5.108.4",
     "classnames": "^2.5.1",
@@ -58,9 +59,7 @@
     "react-arborist": "^3.6.1",
     "react-dom": "19.3.1",
     "react-localization": "^2.1.0",
-    "react-markdown": "^10.1.0",
     "react-papaparse": "^4.4.0",
-    "remark-gfm": "^4.0.1",
     "tslib": "^2.9.1",
     "yup": "^1.7.1",
     "yup-locales": "^1.2.28"

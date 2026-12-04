@@ -38,7 +38,6 @@ export * from "./lib/language-suggestion";
 export * from "./lib/language-indicator";
 export * from "./lib/link";
 export * from "./lib/list";
-export * from "./lib/markdown";
 export * from "./lib/multi-suggestion-select";
 export * from "./lib/navigation-card";
 export * from "./lib/new-dataset-modal";

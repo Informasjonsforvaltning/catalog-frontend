@@ -14,7 +14,7 @@ import {
 import { Button, Dialog, Spinner } from "@digdir/designsystemet-react";
 import styles from "./import-modal.module.scss";
 import { FileImportIcon, TasklistSendIcon } from "@navikt/aksel-icons";
-import Markdown from "react-markdown";
+import { Markdown } from "@fellesdatakatalog/ui";
 import { Concept } from "@catalog-frontend/types";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
