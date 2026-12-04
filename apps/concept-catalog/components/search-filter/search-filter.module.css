@@ -8,5 +8,11 @@
 
 .accordion {
   flex-grow: 1;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.searchFilter .accordion select {
+  width: 100%;
+  max-width: 100%;
 }

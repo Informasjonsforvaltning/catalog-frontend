@@ -35,3 +35,8 @@
     align-items: center;
   }
 }
+
+.leftColumn,
+.mainColumn {
+  min-width: 0;
+}
