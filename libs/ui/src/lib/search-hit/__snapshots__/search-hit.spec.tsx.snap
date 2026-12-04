@@ -31,11 +31,9 @@ exports[`SearchHit should render SearchHit successfully 1`] = `
       <div
         class="description"
       >
-        <emptymock
-          remarkplugins="EmptyMock"
-        >
+        <div>
           Search hit description
-        </emptymock>
+        </div>
       </div>
       Search hit labels
     </div>

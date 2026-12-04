@@ -15,7 +15,8 @@ import { deleteDataset } from "../../../../actions/actions";
 import StatusTag from "../../../../../components/status-tag/index";
 import { useRouter } from "next/navigation";
 import { Alert } from "@digdir/designsystemet-react";
-import { ConfirmModal, MarkdownComponent } from "@catalog-frontend/ui";
+import { ConfirmModal } from "@catalog-frontend/ui";
+import { Markdown } from "@fellesdatakatalog/ui";
 
 interface datasetDetailsPageProps {
   dataset: Dataset;
@@ -119,9 +120,9 @@ const DatasetDetailsPageClient = ({
       <ConfirmModal
         title={localization.dataset.deleteDataset}
         content={
-          <MarkdownComponent>
+          <Markdown>
             {`${localization.formatString(localization.dataset.confirmDelete, `${getTranslateText(dataset.title)}`)}`}
-          </MarkdownComponent>
+          </Markdown>
         }
         successButtonText={localization.button.delete}
         onSuccess={handleConfirmDelete}

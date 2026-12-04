@@ -40,7 +40,7 @@ import { AccessRightsDetails } from "./components/access-rights-details";
 import { TemporalDetails } from "./components/temporal-details";
 import TagList from "../tag-list";
 import { compact, get, isEmpty } from "lodash";
-import { MarkdownComponent } from "@catalog-frontend/ui";
+import { Markdown } from "@fellesdatakatalog/ui";
 import { getQualityAnnotationsForDisplay } from "./components/get-quality-annotations";
 import { QualityAnnotationDetails } from "./components/quality-annotation-details";
 
@@ -113,9 +113,9 @@ export const LeftColumn = ({
     <InfoCard>
       {hasValues(dataset?.description) && (
         <InfoCard.Item title={localization.description}>
-          <MarkdownComponent>
+          <Markdown>
             {getTranslateText(dataset?.description, language)}
-          </MarkdownComponent>
+          </Markdown>
         </InfoCard.Item>
       )}
       {(hasValues(dataset?.accessRight) ||
