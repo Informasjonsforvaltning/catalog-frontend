@@ -13,9 +13,7 @@
   flex-direction: column;
   border-color: var(--ds-color-border-default);
   gap: var(--ds-size-4);
-  p {
-    font-size: var(--ds-size-4);
-  }
+  
   div {
     border-color: var(--ds-color-border-subtle);
   }

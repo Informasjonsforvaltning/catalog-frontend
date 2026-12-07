@@ -3,9 +3,7 @@
 @import url("./reset.css");
 @layer reset, ds;
 
-html * {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+html, body {
   font-family:
     system-ui,
     -apple-system,
@@ -15,6 +13,8 @@ html * {
     "Helvetica Neue",
     Arial,
     sans-serif;
+  font-size:16px;
+
   @media (max-width: 650px) {
     font-size: 14px;
   }
