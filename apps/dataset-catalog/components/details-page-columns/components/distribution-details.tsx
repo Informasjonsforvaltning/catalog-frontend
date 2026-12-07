@@ -25,6 +25,7 @@ import {
   useSearchMediaTypeByUri,
 } from "@catalog-frontend/ui";
 import { isEmpty } from "lodash";
+import { Markdown } from "@fellesdatakatalog/ui";
 
 type Props = {
   distribution: Partial<Distribution>;
@@ -165,9 +166,9 @@ export const DistributionDetailsCard = ({
                 <Heading level={5} data-size="2xs">
                   {localization.description}
                 </Heading>
-                <Paragraph data-size="sm">
+                <Markdown>
                   {getTranslateText(distribution?.description, language)}
-                </Paragraph>
+                </Markdown>
               </div>
             )}
 
