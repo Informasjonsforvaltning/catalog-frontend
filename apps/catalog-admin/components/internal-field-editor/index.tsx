@@ -158,12 +158,17 @@ export const InternalFieldEditor = ({ catalogId, field }: Props) => {
       enableFilter[0] === "enableFilter";
 
     if (fieldToUpdate) {
+      const type = newType !== undefined ? newType : fieldToUpdate.type;
       const updatedField = {
         ...fieldToUpdate,
         label: newLabel !== undefined ? { nb: newLabel } : fieldToUpdate.label,
-        type: newType !== undefined ? newType : fieldToUpdate.type,
+        type,
         codeListId:
-          newCodeList !== undefined ? newCodeList : fieldToUpdate.codeListId,
+          type !== "code_list"
+            ? undefined
+            : newCodeList !== undefined
+              ? newCodeList
+              : fieldToUpdate.codeListId,
         enableFilter: enableFilterBoolean,
       };
 
@@ -237,6 +242,10 @@ export const InternalFieldEditor = ({ catalogId, field }: Props) => {
               : setNewField((prevField) => ({
                   ...prevField,
                   type: event.target.value as FieldType,
+                  codeListId:
+                    event.target.value === "code_list"
+                      ? prevField.codeListId
+                      : undefined,
                 }));
           }}
         >
