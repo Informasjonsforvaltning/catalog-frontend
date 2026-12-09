@@ -20,7 +20,7 @@ export default withProtectedPage(
     const codeListsInUse: string[] = [];
 
     internal.forEach((field) => {
-      if (field.codeListId != null) {
+      if (field.type === "code_list" && field.codeListId != null) {
         codeListsInUse.push(field.codeListId);
       }
     });
