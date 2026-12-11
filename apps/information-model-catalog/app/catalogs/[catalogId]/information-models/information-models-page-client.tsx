@@ -97,12 +97,15 @@ const InformationModelsPageClient = ({
       switch (sortKey) {
         case "titleAsc":
           return (a: InformationModel, b: InformationModel) =>
-            sortAscending(getTranslateText(a.title), getTranslateText(b.title));
+            sortAscending(
+              getTranslateText(a.content.title),
+              getTranslateText(b.content.title),
+            );
         case "titleDesc":
           return (a: InformationModel, b: InformationModel) =>
             sortDescending(
-              getTranslateText(a.title),
-              getTranslateText(b.title),
+              getTranslateText(a.content.title),
+              getTranslateText(b.content.title),
             );
         case "lastChanged":
           return (a: InformationModel, b: InformationModel) =>
@@ -155,8 +158,8 @@ const InformationModelsPageClient = ({
       if (!isEmpty(filterStatus)) {
         filtered = filtered.filter(
           (informationModel) =>
-            informationModel?.status &&
-            filterStatus?.includes(informationModel.status),
+            informationModel.content.status &&
+            filterStatus?.includes(informationModel.content.status),
         );
       }
 
@@ -172,10 +175,10 @@ const InformationModelsPageClient = ({
         const lowercasedQuery = searchTerm.toLowerCase();
         filtered = filtered.filter(
           (informationModel) =>
-            getTranslateText(informationModel?.title)
+            getTranslateText(informationModel.content.title)
               .toLowerCase()
               .includes(lowercasedQuery) ||
-            getTranslateText(informationModel?.description)
+            getTranslateText(informationModel.content.description)
               .toLowerCase()
               .includes(lowercasedQuery),
         );
@@ -293,13 +296,17 @@ const InformationModelsPageClient = ({
                 <ul className={styles.searchHits} role="list">
                   {paginatedInformationModels.map(
                     (informationModel: InformationModel) => {
-                      const status = findStatus(informationModel.status);
+                      const status = findStatus(
+                        informationModel.content.status,
+                      );
                       return (
                         <li role="listitem" key={informationModel.id}>
                           <SearchHit
-                            title={getTranslateText(informationModel?.title)}
+                            title={getTranslateText(
+                              informationModel.content.title,
+                            )}
                             description={getTranslateText(
-                              informationModel?.description,
+                              informationModel.content.description,
                             )}
                             titleHref={`/catalogs/${catalogId}/information-models/${informationModel?.id}`}
                             statusTag={

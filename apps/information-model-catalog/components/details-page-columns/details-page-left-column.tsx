@@ -18,7 +18,6 @@ import {
   localization,
   getTranslateText,
   validUUID,
-  versionToString,
 } from "@catalog-frontend/utils";
 import { compact, isEmpty } from "lodash";
 import { Link, Paragraph, Table } from "@digdir/designsystemet-react";
@@ -40,25 +39,26 @@ export const LeftColumn = ({
   searchEnv,
   fdkBaseUri,
 }: Props) => {
+  const { content } = informationModel;
   const { data: creatorEnheter } = useSearchEnheterByOrgNmbs(
-    informationModel?.creator ? [informationModel.creator] : [],
+    content.creator ? [content.creator] : [],
   );
   const creatorName =
     creatorEnheter?.find(
-      (enhet) => enhet.organisasjonsnummer === informationModel?.creator,
-    )?.navn ?? informationModel?.creator;
+      (enhet) => enhet.organisasjonsnummer === content.creator,
+    )?.navn ?? content.creator;
 
   const { data: concepts } = useSearchConceptsByUri(
     searchEnv,
-    informationModel?.subjects ?? [],
+    content.subjects ?? [],
   );
 
   const relationUris = useMemo(
     () =>
-      informationModel?.relations
+      content.relations
         ?.map((relation) => relation?.source)
         .filter((uri): uri is string => Boolean(uri)) ?? [],
-    [informationModel?.relations],
+    [content.relations],
   );
 
   const { data: relatedInformationModels } = useSearchInformationModelsByUri(
@@ -68,18 +68,18 @@ export const LeftColumn = ({
 
   const hasFormatLanguageUris = useMemo(
     () =>
-      informationModel?.hasFormat
+      content.hasFormat
         ?.map((document) => document?.language)
         .filter((uri): uri is string => Boolean(uri)) ?? [],
-    [informationModel?.hasFormat],
+    [content.hasFormat],
   );
 
   const hasFormatFormatUris = useMemo(
     () =>
-      informationModel?.hasFormat
+      content.hasFormat
         ?.map((document) => document?.format)
         .filter((uri): uri is string => Boolean(uri)) ?? [],
-    [informationModel?.hasFormat],
+    [content.hasFormat],
   );
 
   const { data: hasFormatLanguages } = useSearchLanguageByUri(
@@ -89,8 +89,8 @@ export const LeftColumn = ({
     useSearchFileTypeByUri(hasFormatFormatUris);
 
   const hasFormatDocuments = useMemo(
-    () => compact(informationModel?.hasFormat),
-    [informationModel?.hasFormat],
+    () => compact(content.hasFormat),
+    [content.hasFormat],
   );
 
   const resolveReferenceDataLabel = (
@@ -125,27 +125,25 @@ export const LeftColumn = ({
 
   return (
     <InfoCard data-testid="information-model-left-column">
-      {!isEmpty(informationModel?.title) && (
+      {!isEmpty(content.title) && (
         <InfoCard.Item
           title={localization.informationModelForm.fieldLabel.title}
           data-testid="information-model-title"
         >
-          <Paragraph>
-            {getTranslateText(informationModel?.title, language)}
-          </Paragraph>
+          <Paragraph>{getTranslateText(content.title, language)}</Paragraph>
         </InfoCard.Item>
       )}
-      {!isEmpty(informationModel?.description) && (
+      {!isEmpty(content.description) && (
         <InfoCard.Item
           title={localization.informationModelForm.fieldLabel.description}
           data-testid="information-model-description"
         >
           <Paragraph>
-            {getTranslateText(informationModel?.description, language)}
+            {getTranslateText(content.description, language)}
           </Paragraph>
         </InfoCard.Item>
       )}
-      {!isEmpty(informationModel?.creator) && (
+      {!isEmpty(content.creator) && (
         <InfoCard.Item
           title={localization.informationModelForm.fieldLabel.creator}
           data-testid="information-model-creator"
@@ -153,7 +151,7 @@ export const LeftColumn = ({
           <Paragraph>{creatorName}</Paragraph>
         </InfoCard.Item>
       )}
-      {!isEmpty(informationModel?.subjects) && (
+      {!isEmpty(content.subjects) && (
         <InfoCard.Item
           title={localization.informationModelForm.fieldLabel.subjects}
           data-testid="information-model-subjects"
@@ -168,7 +166,7 @@ export const LeftColumn = ({
               </Table.Row>
             </Table.Head>
             <Table.Body>
-              {informationModel.subjects?.map((subjectUri) => {
+              {content.subjects?.map((subjectUri) => {
                 const match = concepts?.find((item) => item.uri === subjectUri);
                 const href =
                   getDataNorgeUri(match?.id, "concepts") ?? subjectUri;
@@ -192,59 +190,57 @@ export const LeftColumn = ({
           </Table>
         </InfoCard.Item>
       )}
-      {informationModel?.relations &&
-        compact(informationModel.relations).length > 0 && (
-          <InfoCard.Item
-            title={localization.informationModelForm.fieldLabel.relations}
-            data-testid="information-model-relations"
-          >
-            <Table data-size="sm" className={styles.table}>
-              <Table.Head>
-                <Table.Row>
-                  <Table.HeaderCell>
-                    {localization.informationModelForm.fieldLabel.relationType}
-                  </Table.HeaderCell>
-                  <Table.HeaderCell>
-                    {
-                      localization.informationModelForm.fieldLabel
-                        .informationModel
-                    }
-                  </Table.HeaderCell>
-                  <Table.HeaderCell>{localization.publisher}</Table.HeaderCell>
-                </Table.Row>
-              </Table.Head>
-              <Table.Body>
-                {informationModel.relations.map((relation, index) => {
-                  const match = relatedInformationModels?.find(
-                    (item) => item?.uri === relation?.source,
-                  );
-                  const href =
-                    getDataNorgeUri(match?.id, "information-models") ??
-                    relation?.source;
-                  const label =
-                    getTranslateText(match?.title, language) ||
-                    relation?.source;
-                  return (
-                    <Table.Row key={`relations-${index}`}>
-                      <Table.Cell>
-                        {getRelationTypeLabel(relation?.type)}
-                      </Table.Cell>
-                      <Table.Cell>
-                        {href ? <Link href={href}>{label}</Link> : label}
-                      </Table.Cell>
-                      <Table.Cell>
-                        {getTranslateText(
-                          match?.organization?.prefLabel,
-                          language,
-                        )}
-                      </Table.Cell>
-                    </Table.Row>
-                  );
-                })}
-              </Table.Body>
-            </Table>
-          </InfoCard.Item>
-        )}
+      {content.relations && compact(content.relations).length > 0 && (
+        <InfoCard.Item
+          title={localization.informationModelForm.fieldLabel.relations}
+          data-testid="information-model-relations"
+        >
+          <Table data-size="sm" className={styles.table}>
+            <Table.Head>
+              <Table.Row>
+                <Table.HeaderCell>
+                  {localization.informationModelForm.fieldLabel.relationType}
+                </Table.HeaderCell>
+                <Table.HeaderCell>
+                  {
+                    localization.informationModelForm.fieldLabel
+                      .informationModel
+                  }
+                </Table.HeaderCell>
+                <Table.HeaderCell>{localization.publisher}</Table.HeaderCell>
+              </Table.Row>
+            </Table.Head>
+            <Table.Body>
+              {content.relations.map((relation, index) => {
+                const match = relatedInformationModels?.find(
+                  (item) => item?.uri === relation?.source,
+                );
+                const href =
+                  getDataNorgeUri(match?.id, "information-models") ??
+                  relation?.source;
+                const label =
+                  getTranslateText(match?.title, language) || relation?.source;
+                return (
+                  <Table.Row key={`relations-${index}`}>
+                    <Table.Cell>
+                      {getRelationTypeLabel(relation?.type)}
+                    </Table.Cell>
+                    <Table.Cell>
+                      {href ? <Link href={href}>{label}</Link> : label}
+                    </Table.Cell>
+                    <Table.Cell>
+                      {getTranslateText(
+                        match?.organization?.prefLabel,
+                        language,
+                      )}
+                    </Table.Cell>
+                  </Table.Row>
+                );
+              })}
+            </Table.Body>
+          </Table>
+        </InfoCard.Item>
+      )}
       {hasFormatDocuments.length > 0 && (
         <InfoCard.Item
           title={localization.informationModelForm.fieldLabel.hasFormat}
@@ -310,42 +306,38 @@ export const LeftColumn = ({
           </Table>
         </InfoCard.Item>
       )}
-      {!isEmpty(informationModel?.homepage) && (
+      {!isEmpty(content.homepage) && (
         <InfoCard.Item
           title={localization.informationModelForm.fieldLabel.homepage}
           data-testid="information-model-homepage"
         >
           <Paragraph>
-            <Link href={informationModel?.homepage ?? undefined}>
-              {informationModel?.homepage}
-            </Link>
+            <Link href={content.homepage ?? undefined}>{content.homepage}</Link>
           </Paragraph>
         </InfoCard.Item>
       )}
-      {informationModel?.version && (
+      {informationModel.version.number && (
         <InfoCard.Item
           title={localization.informationModelForm.fieldLabel.version}
           data-testid="information-model-version"
         >
-          <Paragraph>{versionToString(informationModel.version)}</Paragraph>
+          <Paragraph>{informationModel.version.number}</Paragraph>
         </InfoCard.Item>
       )}
-      {informationModel?.issued && (
+      {content.issued && (
         <InfoCard.Item
           title={localization.informationModelForm.fieldLabel.issued}
           data-testid="information-model-issued"
         >
-          <Paragraph>{formatDateToDDMMYYYY(informationModel.issued)}</Paragraph>
+          <Paragraph>{formatDateToDDMMYYYY(content.issued)}</Paragraph>
         </InfoCard.Item>
       )}
-      {informationModel?.modified && (
+      {content.modified && (
         <InfoCard.Item
           title={localization.informationModelForm.fieldLabel.modified}
           data-testid="information-model-modified"
         >
-          <Paragraph>
-            {formatDateToDDMMYYYY(informationModel.modified)}
-          </Paragraph>
+          <Paragraph>{formatDateToDDMMYYYY(content.modified)}</Paragraph>
         </InfoCard.Item>
       )}
     </InfoCard>

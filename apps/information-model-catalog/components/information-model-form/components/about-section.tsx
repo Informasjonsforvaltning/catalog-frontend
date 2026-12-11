@@ -6,7 +6,10 @@ import {
   TitleWithHelpTextAndTag,
   VersionFieldset,
 } from "@catalog-frontend/ui";
-import { InformationModel, ReferenceDataCode } from "@catalog-frontend/types";
+import {
+  InformationModelFormValues,
+  ReferenceDataCode,
+} from "@catalog-frontend/types";
 import { getTranslateText, localization } from "@catalog-frontend/utils";
 import { Fieldset, Textfield } from "@digdir/designsystemet-react";
 import { Field, useFormikContext } from "formik";
@@ -17,7 +20,7 @@ type Props = {
 };
 
 export const AboutSection = ({ statuses }: Props) => {
-  const errors = useFormikContext<InformationModel>()?.errors;
+  const errors = useFormikContext<InformationModelFormValues>()?.errors;
 
   return (
     <div>

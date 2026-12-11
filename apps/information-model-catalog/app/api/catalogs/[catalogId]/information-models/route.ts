@@ -10,7 +10,7 @@ import {
   getInformationModelById,
   postInformationModel,
 } from "@catalog-frontend/data-access";
-import { parseInformationModelToBeCreated } from "@information-model-catalog/utils/parse-information-model-to-be-created";
+import { parseInformationModelRegistration } from "@information-model-catalog/utils/parse-information-model-registration";
 
 export async function GET(
   request: NextRequest,
@@ -76,12 +76,12 @@ export async function POST(
       );
     }
 
-    const informationModel = parseInformationModelToBeCreated(body);
-    if (!informationModel) {
+    const registration = parseInformationModelRegistration(body);
+    if (!registration) {
       return NextResponse.json(
         {
           error:
-            "Invalid information model: a title in at least one language is required, and all fields must have the correct type",
+            'Invalid information model: expected { version?: { number: "major.minor.patch" }, content: { ... } } with a content title in at least one language, and all fields must have the correct type',
         },
         { status: 400 },
       );
@@ -90,7 +90,7 @@ export async function POST(
     let locationHeader: string | null;
     try {
       const response = await postInformationModel(
-        informationModel,
+        registration,
         catalogId,
         session.accessToken,
       );

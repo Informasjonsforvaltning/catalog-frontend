@@ -1,11 +1,11 @@
-import { InformationModelToBeCreated } from "@catalog-frontend/types";
+import { InformationModelContent } from "@catalog-frontend/types";
 import { getRunTitlePrefix, uniqueString } from "./helpers";
 
 export type Language = "nb" | "nn" | "en";
 
 export type TextByLanguage = Partial<Record<Language, string>>;
 
-export type TestInformationModel = InformationModelToBeCreated & {
+export type TestInformationModel = InformationModelContent & {
   title: Required<TextByLanguage>;
   description: Required<TextByLanguage>;
   contactPoints: [{ name: { nb: string }; email: string }];

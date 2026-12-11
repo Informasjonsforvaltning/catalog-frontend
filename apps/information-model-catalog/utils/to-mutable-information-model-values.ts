@@ -1,21 +1,19 @@
 import {
-  InformationModel,
   InformationModelContactPoint,
-  InformationModelToBeCreated,
+  InformationModelContent,
   LocalizedStrings,
   ModelDocument,
 } from "@catalog-frontend/types";
-import { normalizeVersion, removeEmptyValues } from "@catalog-frontend/utils";
+import { removeEmptyValues } from "@catalog-frontend/utils";
 import { isEmpty, pick } from "lodash";
 
-/** Fields accepted by catalog-backend InformationModelValues (mutable via JSON Patch). */
+/** Fields of catalog-backend InformationModelValues, patched under `/content`. */
 const MUTABLE_INFORMATION_MODEL_FIELDS = [
   "title",
   "description",
   "contactPoints",
   "status",
   "homepage",
-  "version",
   "creator",
   "subjects",
   "relations",
@@ -88,7 +86,7 @@ const emptyHasFormatToNull = (
 };
 
 export const toMutableInformationModelValues = (
-  model: InformationModel | InformationModelToBeCreated,
+  model: InformationModelContent,
 ) => {
   const mutable = removeEmptyValues(
     pick(model, MUTABLE_INFORMATION_MODEL_FIELDS),
@@ -99,7 +97,6 @@ export const toMutableInformationModelValues = (
     title: emptyLocalizedToNull(model.title),
     description: emptyLocalizedToNull(model.description),
     contactPoints: emptyContactPointsToNull(model.contactPoints),
-    version: normalizeVersion(model.version),
     subjects: emptyToNull(model.subjects),
     relations: emptyToNull(model.relations),
     hasFormat: emptyHasFormatToNull(model.hasFormat),

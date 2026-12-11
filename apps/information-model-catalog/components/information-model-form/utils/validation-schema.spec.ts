@@ -43,7 +43,7 @@ jest.mock("@catalog-frontend/utils", () => {
   };
 });
 
-import { InformationModel } from "@catalog-frontend/types";
+import { InformationModelFormValues } from "@catalog-frontend/types";
 import { informationModelTemplate } from "./information-model-initial-values";
 import {
   draftInformationModelValidationSchema,
@@ -73,7 +73,7 @@ const publishableFromApi = {
   subjects: null,
   issued: "2026-01-10",
   modified: "2026-03-15T00:00:00Z",
-} as InformationModel;
+} as InformationModelFormValues;
 
 describe("informationModelValidationSchema", () => {
   test("accepts a publishable API model after form template normalization", async () => {
@@ -88,7 +88,7 @@ describe("informationModelValidationSchema", () => {
     const incomplete = {
       ...publishableFromApi,
       contactPoints: null,
-    } as InformationModel;
+    } as InformationModelFormValues;
 
     await expect(
       informationModelValidationSchema().isValid(
@@ -101,7 +101,7 @@ describe("informationModelValidationSchema", () => {
     const invalidHomepage = {
       ...publishableFromApi,
       homepage: "http://insecure.example.com",
-    } as InformationModel;
+    } as InformationModelFormValues;
 
     await expect(
       informationModelValidationSchema().isValid(
@@ -202,7 +202,7 @@ describe("hasFormat seeAlso https requirement", () => {
         seeAlso: "http://example.com/models/model-1.png",
       },
     ],
-  } as InformationModel);
+  } as InformationModelFormValues);
 
   test("draft schema rejects http seeAlso", async () => {
     await expect(

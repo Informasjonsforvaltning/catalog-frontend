@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  InformationModel,
+  InformationModelFormValues,
   ResourceRelation,
   Search,
   StorageData,
@@ -92,7 +92,7 @@ export const RelationsSection = ({
   autoSaveStorage,
 }: Props) => {
   const { values, errors, setFieldValue } =
-    useFormikContext<InformationModel>();
+    useFormikContext<InformationModelFormValues>();
 
   const relationUris = useMemo(
     () =>

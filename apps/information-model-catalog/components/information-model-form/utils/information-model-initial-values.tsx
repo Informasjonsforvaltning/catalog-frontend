@@ -1,7 +1,6 @@
 import {
-  InformationModel,
+  InformationModelFormValues,
   InformationModelContactPoint,
-  InformationModelToBeCreated,
   ModelDocument,
 } from "@catalog-frontend/types";
 import { normalizeVersion } from "@catalog-frontend/utils";
@@ -26,8 +25,8 @@ export const modelDocumentTemplate = (
 });
 
 export const informationModelTemplate = (
-  informationModel: InformationModel,
-): InformationModel => {
+  informationModel: InformationModelFormValues,
+): InformationModelFormValues => {
   return {
     ...informationModel,
     title: omitBy(informationModel?.title, isEmpty),
@@ -46,7 +45,7 @@ export const informationModelTemplate = (
 };
 
 export const informationModelToBeCreatedTemplate =
-  (): InformationModelToBeCreated => {
+  (): InformationModelFormValues => {
     return {
       title: {},
       description: {},

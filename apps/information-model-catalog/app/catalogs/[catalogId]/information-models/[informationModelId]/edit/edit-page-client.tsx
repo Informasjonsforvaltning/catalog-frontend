@@ -6,12 +6,14 @@ import { ArrowLeftIcon } from "@navikt/aksel-icons";
 import { LocalDataStorage, localization } from "@catalog-frontend/utils";
 import type {
   InformationModel,
+  InformationModelFormValues,
   ReferenceDataCode,
   StorageData,
 } from "@catalog-frontend/types";
 import { Button, ButtonBar, ConfirmModal } from "@catalog-frontend/ui";
 import InformationModelForm from "../../../../../../components/information-model-form";
 import { updateInformationModel } from "../../../../../../app/actions/actions";
+import { toInformationModelFormValues } from "../../../../../../utils/information-model-dto";
 
 type EditPageProps = {
   catalogId: string;
@@ -41,14 +43,14 @@ export const EditPage = ({
 
   const lastSavedRef = useRef(informationModel);
 
-  const handleUpdate = async (values: InformationModel) => {
+  const handleUpdate = async (values: InformationModelFormValues) => {
     const updated = await updateInformationModel(
       catalogId,
       lastSavedRef.current,
       values,
     );
     lastSavedRef.current = updated;
-    return updated;
+    return toInformationModelFormValues(updated);
   };
 
   const handleCancel = () => {
@@ -99,7 +101,7 @@ export const EditPage = ({
         </Button>
       </ButtonBar>
       <InformationModelForm
-        initialValues={informationModel}
+        initialValues={toInformationModelFormValues(informationModel)}
         statuses={statuses}
         searchEnv={searchEnv}
         autoSaveStorage={dataStorage}

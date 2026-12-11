@@ -42,7 +42,7 @@ const EditInformationModelPage = withWriteProtectedPage(
       },
       {
         href: `/catalogs/${catalogId}/information-models/${informationModelId}`,
-        text: getTranslateText(informationModel.title),
+        text: getTranslateText(informationModel.content.title),
       },
       {
         href: `/catalogs/${catalogId}/information-models/${informationModelId}/edit`,

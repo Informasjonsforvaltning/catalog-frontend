@@ -77,7 +77,7 @@ const InformationModelDetailsPageClient = ({
   };
 
   const status = statuses.find(
-    (item) => item.uri === currentInformationModel.status,
+    (item) => item.uri === currentInformationModel.content.status,
   );
 
   return (
@@ -95,7 +95,7 @@ const InformationModelDetailsPageClient = ({
         handleLanguageChange={handleLanguageChange}
         language={language}
         headingTitle={getTranslateText(
-          currentInformationModel?.title,
+          currentInformationModel.content.title,
           language,
         )}
         headingTag={

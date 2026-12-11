@@ -8,8 +8,7 @@ import {
   getTranslateText,
 } from "@catalog-frontend/utils";
 import {
-  InformationModel,
-  InformationModelToBeCreated,
+  InformationModelFormValues,
   ReferenceDataCode,
   ResourceRelation,
   StorageData,
@@ -58,7 +57,7 @@ const getErrorDigest = (error: unknown): string | undefined =>
     : undefined;
 
 type Props = {
-  initialValues: InformationModel | InformationModelToBeCreated;
+  initialValues: InformationModelFormValues;
   statuses: ReferenceDataCode[];
   searchEnv: string;
   autoSaveStorage?: DataStorage<StorageData>;
@@ -67,8 +66,8 @@ type Props = {
   onCancel?: () => void;
   afterSubmit?: () => void;
   onSubmit?: (
-    values: InformationModel,
-  ) => Promise<InformationModel | undefined>;
+    values: InformationModelFormValues,
+  ) => Promise<InformationModelFormValues | undefined>;
   readOnly?: boolean;
   showSnackbarSuccessOnInit?: boolean;
   markDirty?: boolean;
@@ -106,7 +105,7 @@ const InformationModelForm = ({
     useState<SnackbarSeverity>("success");
   const [snackbarFadeIn, setSnackbarFadeIn] = useState(true);
   const router = useRouter();
-  const formikRef = useRef<FormikProps<InformationModel>>(null);
+  const formikRef = useRef<FormikProps<InformationModelFormValues>>(null);
 
   const showSnackbarMessage = ({
     message,
@@ -224,9 +223,7 @@ const InformationModelForm = ({
     <>
       <Formik
         innerRef={formikRef}
-        initialValues={informationModelTemplate(
-          initialValues as InformationModel,
-        )}
+        initialValues={informationModelTemplate(initialValues)}
         validationSchema={
           ignoreRequired
             ? draftInformationModelValidationSchema
@@ -235,7 +232,7 @@ const InformationModelForm = ({
         validateOnChange={validateOnChange}
         validateOnBlur={validateOnChange}
         onSubmit={async (
-          values: InformationModel,
+          values: InformationModelFormValues,
           { setSubmitting, resetForm },
         ) => {
           if (readOnly) {
@@ -247,7 +244,7 @@ const InformationModelForm = ({
           if (
             isEqual(
               informationModelTemplate(trimmedValues),
-              informationModelTemplate(initialValues as InformationModel),
+              informationModelTemplate(initialValues),
             )
           ) {
             resetForm();
@@ -302,7 +299,7 @@ const InformationModelForm = ({
             isValid,
             hasUnsavedChanges: false,
           });
-          const hasError = (fields: (keyof InformationModel)[]) =>
+          const hasError = (fields: (keyof InformationModelFormValues)[]) =>
             fields.some((field) => Object.keys(errors).includes(field));
 
           const handleRestoreInformationModel = (data: StorageData) => {
@@ -319,9 +316,13 @@ const InformationModelForm = ({
               return false;
             }
 
-            const restoreValues: InformationModel = informationModelTemplate(
-              deepMergeWithUndefinedHandling({ ...initialValues }, data.values),
-            );
+            const restoreValues: InformationModelFormValues =
+              informationModelTemplate(
+                deepMergeWithUndefinedHandling(
+                  { ...initialValues },
+                  data.values,
+                ),
+              );
             setValues(restoreValues);
 
             const restoreRelationData =
