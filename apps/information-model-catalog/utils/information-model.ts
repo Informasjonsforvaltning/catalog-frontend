@@ -1,8 +1,6 @@
 import { getInformationModelById } from "@catalog-frontend/data-access";
 import { InformationModel } from "@catalog-frontend/types";
 
-export { toMutableInformationModelValues } from "./to-mutable-information-model-values";
-
 export async function fetchInformationModelWithRetry(
   catalogId: string,
   informationModelId: string,

@@ -84,3 +84,18 @@ export const compareVersion = (
 
 export const versionToString = (version?: Version | null) =>
   `${version?.major}.${version?.minor}.${version?.patch}`;
+
+const SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+/** Parses a `major.minor.patch` string into a Version, or null when it is not one. */
+export const parseVersion = (value?: string | null): Version | null => {
+  const match = value ? SEMVER_PATTERN.exec(value) : null;
+  if (!match) {
+    return null;
+  }
+  return {
+    major: Number(match[1]),
+    minor: Number(match[2]),
+    patch: Number(match[3]),
+  };
+};

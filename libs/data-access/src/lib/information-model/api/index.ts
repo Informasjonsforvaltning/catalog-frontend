@@ -1,6 +1,6 @@
 "use server";
 
-import { InformationModel } from "@catalog-frontend/types";
+import { InformationModelRegistration } from "@catalog-frontend/types";
 import { Operation } from "fast-json-patch";
 import {
   validateInformationModelID,
@@ -62,7 +62,7 @@ export const getInformationModelById = async (
 };
 
 export const postInformationModel = async (
-  informationModel: Partial<InformationModel>,
+  registration: InformationModelRegistration,
   catalogId: string,
   accessToken: string,
 ) => {
@@ -80,7 +80,7 @@ export const postInformationModel = async (
       "Content-Type": "application/json",
     },
     method: "POST",
-    body: JSON.stringify(informationModel),
+    body: JSON.stringify(registration),
   };
   return await fetch(resource, options);
 };

@@ -15,11 +15,13 @@ import {
 } from "@catalog-frontend/utils";
 import {
   InformationModel,
-  InformationModelToBeCreated,
+  InformationModelFormValues,
 } from "@catalog-frontend/types";
 import { updateTag } from "next/cache";
-import { compare } from "fast-json-patch";
-import { toMutableInformationModelValues } from "@information-model-catalog/utils/information-model";
+import {
+  toInformationModelPatch,
+  toInformationModelRegistration,
+} from "@information-model-catalog/utils/information-model-dto";
 
 export async function getInformationModels(
   catalogId: string,
@@ -43,12 +45,12 @@ export async function getInformationModels(
 
 export async function createInformationModel(
   catalogId: string,
-  values: InformationModelToBeCreated,
+  values: InformationModelFormValues,
 ): Promise<string> {
   console.log(
     `[createInformationModel] Starting creation for catalog ${catalogId}`,
   );
-  const newInformationModel = toMutableInformationModelValues(values);
+  const registration = toInformationModelRegistration(values);
   const session = await getValidSession();
   if (!session) {
     return redirectToSignIn();
@@ -57,7 +59,7 @@ export async function createInformationModel(
   let informationModelId: undefined | string = undefined;
   try {
     const response = await postInformationModel(
-      newInformationModel,
+      registration,
       catalogId,
       session.accessToken,
     );
@@ -130,12 +132,9 @@ export async function deleteInformationModel(
 export async function updateInformationModel(
   catalogId: string,
   initialInformationModel: InformationModel,
-  values: InformationModel,
+  values: InformationModelFormValues,
 ): Promise<InformationModel> {
-  const diff = compare(
-    toMutableInformationModelValues(initialInformationModel),
-    toMutableInformationModelValues(values),
-  );
+  const diff = toInformationModelPatch(initialInformationModel, values);
 
   if (diff.length === 0) {
     return initialInformationModel;

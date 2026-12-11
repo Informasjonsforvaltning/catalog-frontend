@@ -5,8 +5,7 @@ import { LocalDataStorage, localization } from "@catalog-frontend/utils";
 import { ArrowLeftIcon } from "@navikt/aksel-icons";
 import { useRef, useState } from "react";
 import type {
-  InformationModel,
-  InformationModelToBeCreated,
+  InformationModelFormValues,
   ReferenceDataCode,
   StorageData,
 } from "@catalog-frontend/types";
@@ -16,7 +15,7 @@ import { useRouter } from "next/navigation";
 
 type NewInformationModelPageClientProps = {
   catalogId: string;
-  initialValues: InformationModelToBeCreated;
+  initialValues: InformationModelFormValues;
   statuses: ReferenceDataCode[];
   searchEnv: string;
 };
@@ -44,7 +43,7 @@ export const NewInformationModelPageClient = ({
     window.location.replace(`/catalogs/${catalogId}/information-models`);
   };
 
-  const handleCreate = async (values: InformationModel) => {
+  const handleCreate = async (values: InformationModelFormValues) => {
     informationModelIdRef.current = await createInformationModel(
       catalogId.toString(),
       values,

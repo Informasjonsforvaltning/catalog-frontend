@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import path from "path";
 import {
   InformationModel,
-  InformationModelToBeCreated,
+  InformationModelContent,
 } from "@catalog-frontend/types";
 
 export const adminAuthFile = path.join(
@@ -65,8 +65,11 @@ const assertOk = async (response: APIResponse, label: string) => {
 /** The fields the tests read from information models returned by the API. */
 export type InformationModelSummary = Pick<
   InformationModel,
-  "id" | "published" | "title" | "created"
->;
+  "id" | "published"
+> & {
+  created?: string;
+  title: InformationModelContent["title"];
+};
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -81,15 +84,16 @@ const toInformationModelSummary = (
     !isRecord(value) ||
     typeof value.id !== "string" ||
     typeof value.published !== "boolean" ||
-    !isRecord(value.title) ||
+    !isRecord(value.content) ||
+    !isRecord(value.content.title) ||
     (value.created !== undefined && typeof value.created !== "string")
   ) {
     throw new Error(
       `[${label}] Unexpected information model in response: ${JSON.stringify(value)}`,
     );
   }
-  const title: InformationModel["title"] = {};
-  for (const [language, text] of Object.entries(value.title)) {
+  const title: InformationModelContent["title"] = {};
+  for (const [language, text] of Object.entries(value.content.title)) {
     if (typeof text === "string") {
       title[language] = text;
     }
@@ -119,12 +123,12 @@ export const getInformationModels = async (
 
 export const createInformationModel = async (
   apiRequestContext: APIRequestContext,
-  informationModel: InformationModelToBeCreated,
+  informationModel: InformationModelContent,
 ): Promise<{ id: string }> => {
   const label = "CREATE INFORMATION MODEL";
   console.log(`[${label}] Creating information model:`, informationModel.title);
   const response = await apiRequestContext.post(informationModelsApiUrl(), {
-    data: informationModel,
+    data: { content: informationModel },
   });
   await assertOk(response, label);
   const body: unknown = await response.json();

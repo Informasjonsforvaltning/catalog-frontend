@@ -1,6 +1,6 @@
 "use client";
 
-import { InformationModel } from "@catalog-frontend/types";
+import { InformationModelFormValues } from "@catalog-frontend/types";
 import {
   SearchSuggestionSelect,
   SuggestionSelectOption,
@@ -21,7 +21,8 @@ import {
 } from "../../../hooks/useEnhetsregister";
 
 export const CreatorSection = () => {
-  const { setFieldValue, values } = useFormikContext<InformationModel>();
+  const { setFieldValue, values } =
+    useFormikContext<InformationModelFormValues>();
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const selectedOrgNmbs = values.creator ? [values.creator] : [];

@@ -26,7 +26,7 @@ export const RightColumn = ({
   isValid,
   onPublishedChange,
 }: Props) => {
-  const contactPoint = informationModel?.contactPoints?.[0];
+  const contactPoint = informationModel.content.contactPoints?.[0];
   const canPublish = isValid || informationModel.published;
 
   return (

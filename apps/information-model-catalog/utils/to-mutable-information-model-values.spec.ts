@@ -1,6 +1,4 @@
 jest.mock("@catalog-frontend/utils", () => ({
-  normalizeVersion: jest.requireActual("../../../libs/utils/src/lib/version")
-    .normalizeVersion,
   removeEmptyValues: jest.requireActual(
     "../../../libs/utils/src/lib/object-manipulation",
   ).removeEmptyValues,
@@ -8,28 +6,24 @@ jest.mock("@catalog-frontend/utils", () => ({
 
 import { compare } from "fast-json-patch";
 import {
-  InformationModel,
-  InformationModelToBeCreated,
+  InformationModelContent,
+  InformationModelFormValues,
 } from "@catalog-frontend/types";
 import { toMutableInformationModelValues } from "./to-mutable-information-model-values";
 
-const baseServerModel = {
-  id: "c40dfa35-5753-4db9-a918-2257ee0b32c9",
-  catalogId: "555111098",
-  published: false,
+const baseServerModel: InformationModelContent = {
   title: { nb: "Modell" },
   description: { nb: "Beskrivelse" },
   contactPoints: null,
   status: null,
   homepage: null,
-  version: null,
   creator: null,
   subjects: null,
   relations: null,
   hasFormat: null,
   issued: null,
   modified: null,
-} as InformationModel;
+};
 
 const baseFormValues = {
   title: { nb: "Modell" },
@@ -44,7 +38,7 @@ const baseFormValues = {
   hasFormat: [],
   issued: "",
   modified: "",
-} as InformationModelToBeCreated;
+} as InformationModelFormValues;
 
 describe("toMutableInformationModelValues", () => {
   test("treats null and empty subjects as equal so compare emits no subjects op", () => {
@@ -103,7 +97,7 @@ describe("toMutableInformationModelValues", () => {
   test("does not emit nested title ops when stored title is null", () => {
     const initial = {
       ...baseServerModel,
-      title: null as unknown as InformationModel["title"],
+      title: null as unknown as InformationModelContent["title"],
     };
     const updated = {
       ...baseFormValues,

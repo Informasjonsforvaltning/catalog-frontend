@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  InformationModel,
+  InformationModelFormValues,
   ModelDocument,
   StorageData,
 } from "@catalog-frontend/types";
@@ -33,7 +33,7 @@ type Props = {
 
 export const HasFormatSection = ({ autoSaveId, autoSaveStorage }: Props) => {
   const { values, errors, setFieldValue } =
-    useFormikContext<InformationModel>();
+    useFormikContext<InformationModelFormValues>();
 
   const documentsWithIndex = useMemo(
     () =>

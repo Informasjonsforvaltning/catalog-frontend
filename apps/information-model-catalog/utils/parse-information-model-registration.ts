@@ -1,10 +1,10 @@
 import {
   InformationModelContactPoint,
-  InformationModelToBeCreated,
+  InformationModelContent,
+  InformationModelRegistration,
   LocalizedStrings,
   ModelDocument,
   ResourceRelation,
-  Version,
 } from "@catalog-frontend/types";
 
 type UnknownRecord = Record<string, unknown>;
@@ -20,8 +20,7 @@ const isRecord = (value: unknown): value is UnknownRecord =>
 
 const isString = (value: unknown): value is string => typeof value === "string";
 
-const isNonNegativeInteger = (value: unknown): value is number =>
-  typeof value === "number" && Number.isInteger(value) && value >= 0;
+const SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 const isAbsent = (value: unknown): value is null | undefined =>
   value === undefined || value === null;
@@ -116,22 +115,17 @@ const toModelDocument = (value: unknown, field: string): ModelDocument => {
   };
 };
 
-const toOptionalVersion = (
+const toOptionalVersionNumber = (
   value: unknown,
   field: string,
-): Version | null | undefined => {
+): { number: string } | null | undefined => {
   if (isAbsent(value)) {
     return value;
   }
-  const { major, minor, patch } = toRecord(value, field);
-  if (
-    !isNonNegativeInteger(major) ||
-    !isNonNegativeInteger(minor) ||
-    !isNonNegativeInteger(patch)
-  ) {
-    return invalid(field);
-  }
-  return { major, minor, patch };
+  const { number } = toRecord(value, field);
+  return isString(number) && SEMVER_PATTERN.test(number)
+    ? { number }
+    : invalid(`${field}.number`);
 };
 
 const hasText = (strings: LocalizedStrings) =>
@@ -139,45 +133,63 @@ const hasText = (strings: LocalizedStrings) =>
     Array.isArray(text) ? text.some(Boolean) : Boolean(text),
   );
 
+const toContent = (value: unknown, field: string): InformationModelContent => {
+  const content = toRecord(value, field);
+  const title = toLocalizedStrings(content.title, `${field}.title`);
+  if (!hasText(title)) {
+    return invalid(`${field}.title`);
+  }
+  const optionalString = (key: string) =>
+    toOptionalString(content[key], `${field}.${key}`);
+  return {
+    title,
+    description: toOptionalLocalizedStrings(
+      content.description,
+      `${field}.description`,
+    ),
+    contactPoints: toOptionalArray(
+      content.contactPoints,
+      `${field}.contactPoints`,
+      toContactPoint,
+    ),
+    status: optionalString("status"),
+    homepage: optionalString("homepage"),
+    creator: optionalString("creator"),
+    subjects: toOptionalArray(
+      content.subjects,
+      `${field}.subjects`,
+      (item, itemField) => (isString(item) ? item : invalid(itemField)),
+    ),
+    relations: toOptionalArray(
+      content.relations,
+      `${field}.relations`,
+      toResourceRelation,
+    ),
+    hasFormat: toOptionalArray(
+      content.hasFormat,
+      `${field}.hasFormat`,
+      toModelDocument,
+    ),
+    issued: optionalString("issued"),
+    modified: optionalString("modified"),
+  };
+};
+
 /**
- * Parses an untrusted request body into an `InformationModelToBeCreated`.
+ * Parses an untrusted request body into an `InformationModelRegistration`
+ * (`{ version?: { number: "major.minor.patch" }, content: { ... } }`).
  *
  * Only known fields are kept. Returns `null` if any field has the wrong type,
- * or if the title has no text in any language (the same rule the form applies).
+ * or if the content title has no text in any language (the same rule the form applies).
  */
-export const parseInformationModelToBeCreated = (
+export const parseInformationModelRegistration = (
   value: unknown,
-): InformationModelToBeCreated | null => {
+): InformationModelRegistration | null => {
   try {
     const body = toRecord(value, "body");
-    const title = toLocalizedStrings(body.title, "title");
-    if (!hasText(title)) {
-      return null;
-    }
-    return {
-      title,
-      description: toOptionalLocalizedStrings(body.description, "description"),
-      contactPoints: toOptionalArray(
-        body.contactPoints,
-        "contactPoints",
-        toContactPoint,
-      ),
-      status: toOptionalString(body.status, "status"),
-      homepage: toOptionalString(body.homepage, "homepage"),
-      version: toOptionalVersion(body.version, "version"),
-      creator: toOptionalString(body.creator, "creator"),
-      subjects: toOptionalArray(body.subjects, "subjects", (item, field) =>
-        isString(item) ? item : invalid(field),
-      ),
-      relations: toOptionalArray(
-        body.relations,
-        "relations",
-        toResourceRelation,
-      ),
-      hasFormat: toOptionalArray(body.hasFormat, "hasFormat", toModelDocument),
-      issued: toOptionalString(body.issued, "issued"),
-      modified: toOptionalString(body.modified, "modified"),
-    };
+    const version = toOptionalVersionNumber(body.version, "version");
+    const content = toContent(body.content, "content");
+    return version ? { version, content } : { content };
   } catch (error) {
     if (error instanceof InvalidShapeError) {
       return null;

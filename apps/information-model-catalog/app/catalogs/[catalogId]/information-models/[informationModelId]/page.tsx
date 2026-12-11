@@ -16,6 +16,7 @@ import { withReadProtectedPage } from "@information-model-catalog/utils/auth";
 import { fetchInformationModelWithRetry } from "@information-model-catalog/utils/information-model";
 import { informationModelValidationSchema } from "@information-model-catalog/components/information-model-form/utils/validation-schema";
 import { informationModelTemplate } from "@information-model-catalog/components/information-model-form/utils/information-model-initial-values";
+import { toInformationModelFormValues } from "@information-model-catalog/utils/information-model-dto";
 
 const InformationModelDetailsPage = withReadProtectedPage(
   ({ catalogId, informationModelId }) =>
@@ -44,7 +45,7 @@ const InformationModelDetailsPage = withReadProtectedPage(
     );
 
     const isValid = await informationModelValidationSchema().isValid(
-      informationModelTemplate(informationModel),
+      informationModelTemplate(toInformationModelFormValues(informationModel)),
     );
 
     const breadcrumbList = [
@@ -54,7 +55,7 @@ const InformationModelDetailsPage = withReadProtectedPage(
       },
       {
         href: `/catalogs/${catalogId}/information-models/${informationModelId}`,
-        text: getTranslateText(informationModel.title),
+        text: getTranslateText(informationModel.content.title),
       },
     ] as BreadcrumbType[];
 
