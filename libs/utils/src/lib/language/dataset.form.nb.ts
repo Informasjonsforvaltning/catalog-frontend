@@ -86,7 +86,7 @@ Dersom man velger en åpen lisens, vil datasettet bli merket med "Åpne data".`,
     conformsTo:
       "Lenke til en standard, spesifikasjon eller et etablert skjema som datasettet er i samsvar med.",
     references:
-      'Oppgi hvilken kobling dette datasettet har til et annet datasett. For eksempel: dersom dette datasettet er et utdrag av et større datasett, oppgir du relasjonen "er en del av" og datasettet det er et utdrag fra.',
+      "Oppgi hvilken kobling dette datasettet har til et annet datasett. For eksempel: Dersom dette datasettet er ment å erstatte et annet datasett, velger du relasjonen «erstatter» og datasettet det skal erstatte.\n\nRelasjonene «er en del av», «er versjon av», «er erstattet av» og «refererer» er motsatte relasjoner av «har del», «har versjon», «erstatter» og «er referert av». De kan brukes i tillegg til, men ikke i stedet for, disse. Bruker du for eksempel «er erstattet av» her, bør det andre datasettet også ha relasjonen «erstatter» til dette datasettet.",
     inSeries: "Velg en datasettserie som dette datasettet er en del av.",
     relatedResources: "En beslektet ressurs, uten spesifisert relasjonstype.",
     informationModelsFromFDK: "Informasjonsmodell fra data.norge.no.",
