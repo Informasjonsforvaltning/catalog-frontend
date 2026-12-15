@@ -23,7 +23,7 @@ export async function createRandomDataset(context: BrowserContext) {
     distribution: [],
     landingPage: [],
     type: "",
-    provenance: "",
+    wasGeneratedBy: [],
     frequency: "",
     references: [],
     concepts: [],
