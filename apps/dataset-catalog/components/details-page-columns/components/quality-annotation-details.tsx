@@ -27,9 +27,11 @@ export const QualityAnnotationDetails = ({
           <Fragment key={`quality-annotation-details-${index}`}>
             {index > 0 && <FieldsetDivider />}
             <div className={styles.annotationItem}>
-              <Paragraph data-size="sm">
-                {getTranslateText(annotation.hasBody, language)}
-              </Paragraph>
+              {getTranslateText(annotation.hasBody, language) && (
+                <Paragraph data-size="sm">
+                  {getTranslateText(annotation.hasBody, language)}
+                </Paragraph>
+              )}
               {annotation.dimensionLabels.length > 0 && (
                 <div className={styles.dimensionTags}>
                   {annotation.dimensionLabels.map((label) => (

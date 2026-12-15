@@ -314,11 +314,13 @@ export const LeftColumn = ({
         </InfoCard.Item>
       )}
 
-      {hasValues(dataset?.provenance) && (
-        <InfoCard.Item title={localization.datasetForm.fieldLabel.provenance}>
+      {hasValues(dataset?.wasGeneratedBy) && (
+        <InfoCard.Item
+          title={localization.datasetForm.fieldLabel.wasGeneratedBy}
+        >
           <ReferenceDataTags
-            values={dataset.provenance}
-            data={referenceData.provenanceStatements}
+            values={dataset.wasGeneratedBy}
+            data={referenceData.provenanceActivityTypes}
           />
         </InfoCard.Item>
       )}

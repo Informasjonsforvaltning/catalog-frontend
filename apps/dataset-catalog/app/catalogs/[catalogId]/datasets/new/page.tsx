@@ -13,7 +13,7 @@ import {
   getFrequencies,
   getLicences,
   getLosThemes,
-  getProvenanceStatements,
+  getProvenanceActivityTypes,
   getQualityDimensions,
 } from "@catalog-frontend/data-access";
 import { datasetToBeCreatedTemplate } from "@dataset-catalog/components/dataset-form/utils/dataset-initial-values";
@@ -32,7 +32,7 @@ const NewDatasetPage = withWriteProtectedPage(
       losThemesResponse,
       dataThemesResponse,
       datasetTypesResponse,
-      provenanceStatementsResponse,
+      provenanceActivityTypesResponse,
       frequenciesResponse,
       licenseResponse,
       distributionStatusResponse,
@@ -43,7 +43,7 @@ const NewDatasetPage = withWriteProtectedPage(
       getLosThemes(),
       getDataThemes(),
       getDatasetTypes(),
-      getProvenanceStatements(),
+      getProvenanceActivityTypes(),
       getFrequencies(),
       getLicences(),
       getDistributionStatuses(),
@@ -56,7 +56,8 @@ const NewDatasetPage = withWriteProtectedPage(
       losThemes: losThemesResponse.losNodes,
       dataThemes: dataThemesResponse.dataThemes,
       datasetTypes: datasetTypesResponse.datasetTypes,
-      provenanceStatements: provenanceStatementsResponse.provenanceStatements,
+      provenanceActivityTypes:
+        provenanceActivityTypesResponse.provenanceActivityTypes,
       frequencies: frequenciesResponse.frequencies,
       openLicenses: licenseResponse.licences,
       distributionStatuses: distributionStatusResponse.distributionStatuses,

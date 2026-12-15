@@ -12,7 +12,7 @@ type Props = {
 export const DetailsSection = ({ referenceData, isMobility }: Props) => {
   const {
     datasetTypes,
-    provenanceStatements,
+    provenanceActivityTypes,
     frequencies,
     currencies,
     qualityDimensions,
@@ -22,7 +22,7 @@ export const DetailsSection = ({ referenceData, isMobility }: Props) => {
       <RecommendedDetailFields isMobility={isMobility} />
       <MinimizedDetailFields
         datasetTypes={datasetTypes}
-        provenanceStatements={provenanceStatements}
+        provenanceActivityTypes={provenanceActivityTypes}
         frequencies={frequencies}
         currencies={currencies}
         qualityDimensions={qualityDimensions}

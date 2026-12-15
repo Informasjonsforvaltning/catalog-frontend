@@ -176,10 +176,10 @@ export const getLicences = async (): Promise<{
   return { licences: data.licences.filter((licence) => !licence.deprecated) };
 };
 
-export const getProvenanceStatements = async (): Promise<{
-  provenanceStatements: ReferenceDataCode[];
+export const getProvenanceActivityTypes = async (): Promise<{
+  provenanceActivityTypes: ReferenceDataCode[];
 }> => {
-  const resource = `${process.env.REFERENCE_DATA_BASE_URI}/reference-data/provenance-statements`;
+  const resource = `${process.env.REFERENCE_DATA_BASE_URI}/reference-data/digdir/provenance-activity-types`;
   const options = {
     headers: {
       "Content-Type": "application/json",

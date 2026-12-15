@@ -934,18 +934,6 @@ export default class DatasetEditPage {
     await typeOption.click();
   }
 
-  async selectProvenance(provenance: string) {
-    const provenanceField = this.page.getByRole("combobox", {
-      name: "Proveniens",
-    });
-    await provenanceField.click();
-    const provenanceOption = this.page.getByRole("option", {
-      name: provenance,
-    });
-    await provenanceOption.waitFor({ state: "visible", timeout: 5000 });
-    await provenanceOption.click();
-  }
-
   async selectFrequency(frequency: string) {
     const frequencyField = this.page.getByRole("combobox", {
       name: "Frekvens",

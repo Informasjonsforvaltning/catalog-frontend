@@ -29,7 +29,8 @@ export type DatasetToBeCreated = {
   type?: string[];
   keywords?: LocalizedStrings;
   concepts?: string[];
-  provenance?: string;
+  wasGeneratedBy?: string[];
+  isAuthoritative?: boolean;
   frequency?: string;
   modified?: string;
   currentness?: { hasBody?: LocalizedStrings };

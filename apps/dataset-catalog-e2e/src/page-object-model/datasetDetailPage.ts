@@ -204,10 +204,6 @@ export default class DatasetDetailPage {
     await expect(this.page.getByText(type)).toBeVisible();
   }
 
-  async expectProvenance(provenance: string) {
-    await expect(this.page.getByText(provenance)).toBeVisible();
-  }
-
   async expectFrequency(frequency: string) {
     await expect(this.page.getByText(frequency)).toBeVisible();
   }

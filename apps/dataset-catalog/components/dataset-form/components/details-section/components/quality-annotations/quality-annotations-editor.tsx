@@ -39,6 +39,9 @@ export const QualityAnnotationsEditor = ({ qualityDimensions }: Props) => {
   const removeAnnotation = (index: number) =>
     setAnnotations(annotations.filter((_, i) => i !== index));
 
+  const setAuthoritative = (value: true | undefined) =>
+    setFieldValue("isAuthoritative", value);
+
   return (
     <div className={styles.fieldContainer}>
       <TitleWithHelpTextAndTag
@@ -46,6 +49,21 @@ export const QualityAnnotationsEditor = ({ qualityDimensions }: Props) => {
       >
         {localization.datasetForm.fieldLabel.qualityAnnotations}
       </TitleWithHelpTextAndTag>
+
+      {values.isAuthoritative && (
+        <Card data-color="neutral">
+          <Card.Block className={styles.annotationContent}>
+            <div className={styles.annotationBody}>
+              <Paragraph>
+                {localization.datasetForm.fieldLabel.isAuthoritative}
+              </Paragraph>
+            </div>
+            <div className={styles.actions}>
+              <DeleteButton onClick={() => setAuthoritative(undefined)} />
+            </div>
+          </Card.Block>
+        </Card>
+      )}
 
       {annotations.map((item, i) => (
         <Card key={`quality-annotation-card-${i}`} data-color="neutral">
@@ -92,6 +110,9 @@ export const QualityAnnotationsEditor = ({ qualityDimensions }: Props) => {
           type="new"
           qualityDimensions={qualityDimensions}
           onSuccess={appendAnnotation}
+          onAuthoritative={
+            values.isAuthoritative ? undefined : () => setAuthoritative(true)
+          }
         />
       </div>
     </div>

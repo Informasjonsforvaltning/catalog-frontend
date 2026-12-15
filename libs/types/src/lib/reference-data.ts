@@ -57,7 +57,7 @@ export interface ReferenceData {
   losThemes: LosTheme[];
   dataThemes: DataTheme[];
   mobilityThemes: MobilityTheme[];
-  provenanceStatements: ReferenceDataCode[];
+  provenanceActivityTypes: ReferenceDataCode[];
   datasetTypes: ReferenceDataCode[];
   frequencies: ReferenceDataCode[];
   openLicenses: ReferenceDataCode[];

@@ -23,7 +23,7 @@ import {
   getMobilityDataStandards,
   getMobilityRights,
   getMobilityThemes,
-  getProvenanceStatements,
+  getProvenanceActivityTypes,
   getQualityDimensions,
 } from "@catalog-frontend/data-access";
 import DatasetDetailsPageClient from "./dataset-details-page-client";
@@ -62,7 +62,7 @@ const DatasetDetailPage = withReadProtectedPage(
       dataThemesResponse,
       mobilityThemesResponse,
       datasetTypesResponse,
-      provenanceStatementsResponse,
+      provenanceActivityTypesResponse,
       frequenciesResponse,
       licenseResponse,
       mobilityDataStandardResponse,
@@ -76,7 +76,7 @@ const DatasetDetailPage = withReadProtectedPage(
       getDataThemes(),
       getMobilityThemes(),
       getDatasetTypes(),
-      getProvenanceStatements(),
+      getProvenanceActivityTypes(),
       getFrequencies(),
       getLicences(),
       getMobilityDataStandards(),
@@ -92,7 +92,8 @@ const DatasetDetailPage = withReadProtectedPage(
       dataThemes: dataThemesResponse.dataThemes,
       mobilityThemes: mobilityThemesResponse.mobilityThemes,
       datasetTypes: datasetTypesResponse.datasetTypes,
-      provenanceStatements: provenanceStatementsResponse.provenanceStatements,
+      provenanceActivityTypes:
+        provenanceActivityTypesResponse.provenanceActivityTypes,
       frequencies: frequenciesResponse.frequencies,
       openLicenses: licenseResponse.licences,
       mobilityDataStandards: mobilityDataStandardResponse.mobilityDataStandards,

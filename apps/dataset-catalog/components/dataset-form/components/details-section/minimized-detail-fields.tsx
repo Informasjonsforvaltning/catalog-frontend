@@ -42,7 +42,7 @@ import {
 
 type Props = {
   datasetTypes: ReferenceDataCode[];
-  provenanceStatements: ReferenceDataCode[];
+  provenanceActivityTypes: ReferenceDataCode[];
   frequencies: ReferenceDataCode[];
   currencies?: ReferenceDataCode[];
   qualityDimensions?: QualityDimension[];
@@ -75,25 +75,25 @@ const FIELD_CONFIG = [
     hasDeleteButton: true,
   },
   {
-    name: "provenance",
-    getValue: (values: Dataset) => values?.provenance,
+    name: "wasGeneratedBy",
+    getValue: (values: Dataset) => values?.wasGeneratedBy,
     render: (props: any) => (
-      <SingleSuggestionSelect
+      <MultiSuggestionSelect
         emptyMessage={localization.search.noHits}
         fieldsetLegend={
           <TitleWithHelpTextAndTag
-            helpText={localization.datasetForm.helptext.provenance}
+            helpText={localization.datasetForm.helptext.wasGeneratedBy}
           >
-            {localization.datasetForm.fieldLabel.provenance}
+            {localization.datasetForm.fieldLabel.wasGeneratedBy}
           </TitleWithHelpTextAndTag>
         }
         inputRef={props.ref}
-        onValueChange={(value) =>
-          props.setFieldValue("provenance", value ?? "")
+        onSelectedChange={(selectedValues) =>
+          props.setFieldValue("wasGeneratedBy", selectedValues)
         }
-        options={props.provenanceSuggestionOptions}
+        options={props.wasGeneratedBySuggestionOptions}
         placeholder={`${localization.search.search}...`}
-        value={props.values.provenance}
+        selectedValues={props.values.wasGeneratedBy}
       />
     ),
     hasDeleteButton: true,
@@ -165,9 +165,13 @@ const FIELD_CONFIG = [
   })),
   {
     name: "qualityAnnotations",
-    getValue: (values: Dataset) => values?.qualityAnnotations,
+    getValue: (values: Dataset) =>
+      values?.isAuthoritative
+        ? [...(values?.qualityAnnotations ?? []), values.isAuthoritative]
+        : values?.qualityAnnotations,
     render: (props: any) =>
-      isEmpty(props.values?.qualityAnnotations) ? (
+      isEmpty(props.values?.qualityAnnotations) &&
+      !props.values?.isAuthoritative ? (
         <QualityAnnotationsModal
           template={emptyQualityAnnotation()}
           type="new"
@@ -175,6 +179,7 @@ const FIELD_CONFIG = [
           onSuccess={(formValues) =>
             props.setFieldValue("qualityAnnotations[0]", formValues)
           }
+          onAuthoritative={() => props.setFieldValue("isAuthoritative", true)}
         />
       ) : (
         <>
@@ -369,7 +374,7 @@ const FIELD_CONFIG = [
 
 export const MinimizedDetailFields = ({
   datasetTypes,
-  provenanceStatements,
+  provenanceActivityTypes,
   frequencies,
   currencies,
   qualityDimensions,
@@ -433,13 +438,13 @@ export const MinimizedDetailFields = ({
     [datasetTypes],
   );
 
-  const provenanceSuggestionOptions = useMemo(
+  const wasGeneratedBySuggestionOptions = useMemo(
     () =>
-      provenanceStatements?.map((item) => ({
+      provenanceActivityTypes?.map((item) => ({
         value: item.uri,
-        label: getTranslateText(item.label),
+        label: capitalizeFirstLetter(getTranslateText(item.label)),
       })) ?? [],
-    [provenanceStatements],
+    [provenanceActivityTypes],
   );
 
   const frequencySuggestionOptions = useMemo(
@@ -464,7 +469,7 @@ export const MinimizedDetailFields = ({
           expanded: isExpanded(fieldConfig),
           showDivider,
           datasetTypeSuggestionOptions,
-          provenanceSuggestionOptions,
+          wasGeneratedBySuggestionOptions,
           frequencySuggestionOptions,
           currencies,
           qualityDimensions,
@@ -487,7 +492,7 @@ export const MinimizedDetailFields = ({
           ref: (el: HTMLInputElement | HTMLTextAreaElement | null) =>
             setInputRef(fieldConfig.name, el),
           datasetTypeSuggestionOptions,
-          provenanceSuggestionOptions,
+          wasGeneratedBySuggestionOptions,
           frequencySuggestionOptions,
           currencies,
           qualityDimensions,

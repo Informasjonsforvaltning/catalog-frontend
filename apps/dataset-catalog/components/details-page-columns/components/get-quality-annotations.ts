@@ -48,7 +48,10 @@ const getLegacyQualityAnnotations = (
   });
 
 export const getQualityAnnotationsForDisplay = (
-  dataset: Pick<Dataset, "qualityAnnotations" | LegacyQualityField>,
+  dataset: Pick<
+    Dataset,
+    "qualityAnnotations" | "isAuthoritative" | LegacyQualityField
+  >,
   qualityDimensions?: QualityDimension[],
   language?: string,
 ): QualityAnnotationDisplayItem[] => {
@@ -63,6 +66,21 @@ export const getQualityAnnotationsForDisplay = (
         .filter(Boolean),
     }));
 
+  const authoritative: QualityAnnotationDisplayItem[] = dataset.isAuthoritative
+    ? [
+        {
+          hasBody: {},
+          dimensionLabels: [
+            localization.datasetForm.fieldLabel.isAuthoritative,
+          ],
+        },
+      ]
+    : [];
+
   // Integrate all quality annotations into the same list
-  return [...fromNew, ...getLegacyQualityAnnotations(dataset)];
+  return [
+    ...authoritative,
+    ...fromNew,
+    ...getLegacyQualityAnnotations(dataset),
+  ];
 };

@@ -12,7 +12,14 @@ import {
 } from "@catalog-frontend/ui";
 import { QualityAnnotation, QualityDimension } from "@catalog-frontend/types";
 import { localization, trimObjectWhitespace } from "@catalog-frontend/utils";
-import { Button, Dialog, Heading } from "@digdir/designsystemet-react";
+import {
+  Button,
+  Dialog,
+  Fieldset,
+  Heading,
+  Radio,
+  useRadioGroup,
+} from "@digdir/designsystemet-react";
 import { Formik, FormikProps } from "formik";
 import { isEmpty } from "lodash";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -28,15 +35,26 @@ type QualityAnnotationsModalProps = {
   onSuccess: (values: QualityAnnotation) => void;
   template: QualityAnnotation;
   qualityDimensions?: QualityDimension[];
+  onAuthoritative?: () => void;
 };
+
+type AnnotationKind = "description" | "authoritative";
 
 export const QualityAnnotationsModal = ({
   template,
   type,
   onSuccess,
   qualityDimensions,
+  onAuthoritative,
 }: QualityAnnotationsModalProps) => {
   const [validateOnChange, setValidateOnChange] = useState(false);
+  const [kind, setKind] = useState<AnnotationKind>("description");
+  const isAuthoritative = kind === "authoritative";
+  const { getRadioProps } = useRadioGroup({
+    value: kind,
+    onChange: (nextValue) =>
+      setKind(nextValue === "authoritative" ? "authoritative" : "description"),
+  });
   const modalRef = useRef<HTMLDialogElement>(null);
   const formikRef = useRef<FormikProps<QualityAnnotation>>(null);
 
@@ -55,6 +73,7 @@ export const QualityAnnotationsModal = ({
         values: template ?? emptyQualityAnnotation(),
       });
       setValidateOnChange(false);
+      setKind("description");
     };
 
     dialog.addEventListener("close", handleClose);
@@ -101,48 +120,86 @@ export const QualityAnnotationsModal = ({
               </Heading>
 
               <div className={styles.modalContent}>
-                <MultiSuggestionSelect
-                  emptyMessage={localization.search.noHits}
-                  fieldsetLegend={
-                    <TitleWithHelpTextAndTag
-                      helpText={localization.datasetForm.helptext.inDimension}
-                    >
-                      {localization.datasetForm.fieldLabel.inDimension}
-                    </TitleWithHelpTextAndTag>
-                  }
-                  onSelectedChange={(selectedValues) =>
-                    setFieldValue("inDimension", selectedValues)
-                  }
-                  options={dimensionOptions}
-                  placeholder={`${localization.search.search}...`}
-                  selectedValues={values.inDimension}
-                />
-
-                <FieldsetDivider />
-
-                <FormikLanguageFieldset
-                  as={TextareaWithPrefix}
-                  name="hasBody"
-                  legend={
-                    <TitleWithHelpTextAndTag
-                      helpText={
-                        localization.datasetForm.helptext.qualityAnnotationBody
+                {onAuthoritative && (
+                  <>
+                    <Fieldset data-size="sm">
+                      <Fieldset.Legend>
+                        {
+                          localization.datasetForm.fieldLabel
+                            .qualityAnnotationType
+                        }
+                      </Fieldset.Legend>
+                      <Radio
+                        {...getRadioProps("description")}
+                        label={
+                          localization.datasetForm.fieldLabel
+                            .qualityAnnotationDescription
+                        }
+                      />
+                      <Radio
+                        {...getRadioProps("authoritative")}
+                        label={
+                          localization.datasetForm.fieldLabel.isAuthoritative
+                        }
+                      />
+                    </Fieldset>
+                    {!isAuthoritative && <FieldsetDivider />}
+                  </>
+                )}
+                {!isAuthoritative && (
+                  <>
+                    <MultiSuggestionSelect
+                      emptyMessage={localization.search.noHits}
+                      fieldsetLegend={
+                        <TitleWithHelpTextAndTag
+                          helpText={
+                            localization.datasetForm.helptext.inDimension
+                          }
+                        >
+                          {localization.datasetForm.fieldLabel.inDimension}
+                        </TitleWithHelpTextAndTag>
                       }
-                    >
-                      {
-                        localization.datasetForm.fieldLabel
-                          .qualityAnnotationBody
+                      onSelectedChange={(selectedValues) =>
+                        setFieldValue("inDimension", selectedValues)
                       }
-                    </TitleWithHelpTextAndTag>
-                  }
-                />
+                      options={dimensionOptions}
+                      placeholder={`${localization.search.search}...`}
+                      selectedValues={values.inDimension}
+                    />
+
+                    <FieldsetDivider />
+
+                    <FormikLanguageFieldset
+                      as={TextareaWithPrefix}
+                      name="hasBody"
+                      legend={
+                        <TitleWithHelpTextAndTag
+                          helpText={
+                            localization.datasetForm.helptext
+                              .qualityAnnotationBody
+                          }
+                        >
+                          {
+                            localization.datasetForm.fieldLabel
+                              .qualityAnnotationBody
+                          }
+                        </TitleWithHelpTextAndTag>
+                      }
+                    />
+                  </>
+                )}
               </div>
 
               <DialogActions>
                 <Button
                   type="button"
-                  disabled={isSubmitting || !dirty}
+                  disabled={isSubmitting || (!dirty && !isAuthoritative)}
                   onClick={() => {
+                    if (isAuthoritative) {
+                      onAuthoritative?.();
+                      modalRef.current?.close();
+                      return;
+                    }
                     validateForm().then((result) => {
                       if (isEmpty(result)) {
                         setValidateOnChange(false);
