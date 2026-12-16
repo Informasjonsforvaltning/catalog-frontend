@@ -299,6 +299,9 @@ export const nb = {
     unsavedChangesHeading: "Ulagrede endringer",
     updateFailed: "Oppdatering mislyktes. Prøv igjen senere.",
     deleteFailed: "Kunne ikke slette. Prøv igjen senere.",
+    searchFailed: "Søket feilet. Prøv igjen senere.",
+    searchUnavailable:
+      "Søket er midlertidig utilgjengelig. Prøv igjen om litt.",
     formUnsavedChanges: "Skjemaet har ulagrede endringer.",
     youHaveUnsavedChanges: "Det finnes endringer som ikke har blitt lagret:",
     wantToRestoreChanges: "Vil du gjenopprette?",

@@ -14,20 +14,18 @@ import {
   SearchHitContainer,
   SearchHitsLayout,
   Select,
+  Spinner,
   ProductStatusTagProps,
   Tag,
 } from "@catalog-frontend/ui";
 import SearchFilter from "../../../../components/search-filter";
-import React, { useState, useEffect, useMemo } from "react";
-import { Chip } from "@digdir/designsystemet-react";
+import React, { useEffect, useMemo } from "react";
+import { Alert, Chip } from "@digdir/designsystemet-react";
 import {
   dateStringToDate,
   formatDate,
   getTranslateText,
   localization,
-  sortAscending,
-  sortDateStringsDescending,
-  sortDescending,
   setClientInformationModelsPageSettings,
 } from "@catalog-frontend/utils";
 import { PlusCircleIcon } from "@navikt/aksel-icons";
@@ -38,13 +36,14 @@ import {
   parseAsInteger,
 } from "nuqs";
 import { isEmpty } from "lodash";
+import { useSearchInformationModels } from "@information-model-catalog/hooks/information-models";
+import { toSearchRequest } from "@information-model-catalog/utils/information-model-search";
 
-type SortTypes = "titleAsc" | "titleDesc" | "lastChanged";
-const sortTypes: SortTypes[] = ["titleAsc", "titleDesc", "lastChanged"];
 const itemPerPage = 5;
+/** catalog-backend only pages through the first 10 000 hits. */
+const maxPages = Math.ceil(10_000 / itemPerPage);
 
 interface Props {
-  informationModels: InformationModel[];
   catalogId: string;
   hasWritePermission: boolean;
   hasAdminPermission: boolean;
@@ -53,7 +52,6 @@ interface Props {
 }
 
 const InformationModelsPageClient = ({
-  informationModels,
   catalogId,
   hasWritePermission,
   pageSettings,
@@ -89,35 +87,26 @@ const InformationModelsPageClient = ({
     "informationModelPage",
     parseAsInteger.withDefault(defaultPage),
   );
-  const [filteredInformationModels, setFilteredInformationModels] =
-    useState<InformationModel[]>(informationModels);
-
-  const getSortFunction = useMemo(() => {
-    return (sortKey: SortTypes) => {
-      switch (sortKey) {
-        case "titleAsc":
-          return (a: InformationModel, b: InformationModel) =>
-            sortAscending(
-              getTranslateText(a.content.title),
-              getTranslateText(b.content.title),
-            );
-        case "titleDesc":
-          return (a: InformationModel, b: InformationModel) =>
-            sortDescending(
-              getTranslateText(a.content.title),
-              getTranslateText(b.content.title),
-            );
-        case "lastChanged":
-          return (a: InformationModel, b: InformationModel) =>
-            sortDateStringsDescending(
-              a.lastModified || "",
-              b.lastModified || "",
-            );
-        default:
-          return () => 0;
-      }
-    };
-  }, []);
+  const searchRequest = useMemo(
+    () =>
+      toSearchRequest(
+        {
+          searchTerm,
+          filterStatus,
+          filterPublicationState,
+          sortValue,
+          page,
+        },
+        itemPerPage,
+      ),
+    [searchTerm, filterStatus, filterPublicationState, sortValue, page],
+  );
+  const {
+    data: searchPage,
+    error,
+    isPending,
+    isFetching,
+  } = useSearchInformationModels(catalogId, searchRequest);
 
   const findStatus = (statusUri?: string | null) =>
     statuses.find((s) => s.uri === statusUri);
@@ -151,68 +140,82 @@ const InformationModelsPageClient = ({
     setClientInformationModelsPageSettings(settings);
   }, [page, searchTerm, sortValue, filterPublicationState, filterStatus]);
 
-  useEffect(() => {
-    const filterAndSortInformationModels = () => {
-      let filtered = informationModels;
-
-      if (!isEmpty(filterStatus)) {
-        filtered = filtered.filter(
-          (informationModel) =>
-            informationModel.content.status &&
-            filterStatus?.includes(informationModel.content.status),
-        );
-      }
-
-      if (!isEmpty(filterPublicationState)) {
-        filtered = filtered.filter((informationModel) => {
-          return filterPublicationState?.includes(
-            informationModel?.published ? "published" : "unpublished",
-          );
-        });
-      }
-
-      if (searchTerm) {
-        const lowercasedQuery = searchTerm.toLowerCase();
-        filtered = filtered.filter(
-          (informationModel) =>
-            getTranslateText(informationModel.content.title)
-              .toLowerCase()
-              .includes(lowercasedQuery) ||
-            getTranslateText(informationModel.content.description)
-              .toLowerCase()
-              .includes(lowercasedQuery),
-        );
-      }
-
-      const sort: SortTypes | "" = sortTypes.includes(sortValue as SortTypes)
-        ? (sortValue as SortTypes)
-        : "";
-      if (sort) {
-        filtered = [...filtered].sort(getSortFunction(sort));
-      }
-
-      setFilteredInformationModels(filtered);
-    };
-    filterAndSortInformationModels();
-  }, [
-    informationModels,
-    filterPublicationState,
-    filterStatus,
-    searchTerm,
-    sortValue,
-    getSortFunction,
-  ]);
-
   const hasActiveFilters =
     !isEmpty(filterPublicationState) || !isEmpty(filterStatus);
 
-  const totalPages = Math.ceil(filteredInformationModels.length / itemPerPage);
+  const informationModels: InformationModel[] = searchPage?.hits ?? [];
+  const totalPages = Math.min(searchPage?.page.totalPages ?? 0, maxPages);
 
-  const paginatedInformationModels = useMemo(() => {
-    const startIndex = page ? page * itemPerPage : 0;
-    const endIndex = startIndex + itemPerPage;
-    return filteredInformationModels.slice(startIndex, endIndex);
-  }, [filteredInformationModels, page]);
+  useEffect(() => {
+    if (searchPage && page > 0 && page >= totalPages) {
+      setPage(0);
+    }
+  }, [searchPage, page, totalPages, setPage]);
+
+  const renderSearchHits = () => {
+    if (isPending) {
+      return <Spinner />;
+    }
+    if (error) {
+      return (
+        <Alert data-color="danger" data-size="sm">
+          {error.status === 503
+            ? localization.alert.searchUnavailable
+            : localization.alert.searchFailed}
+        </Alert>
+      );
+    }
+    if (informationModels.length === 0) {
+      return null;
+    }
+    return (
+      <ul className={styles.searchHits} role="list">
+        {informationModels.map((informationModel: InformationModel) => {
+          const status = findStatus(informationModel.content.status);
+          return (
+            <li role="listitem" key={informationModel.id}>
+              <SearchHit
+                title={getTranslateText(informationModel.content.title)}
+                description={getTranslateText(
+                  informationModel.content.description,
+                )}
+                titleHref={`/catalogs/${catalogId}/information-models/${informationModel?.id}`}
+                statusTag={
+                  status?.code &&
+                  status?.label && (
+                    <Tag.ProductStatus
+                      statusKey={
+                        status.code as ProductStatusTagProps["statusKey"]
+                      }
+                      statusLabel={getTranslateText(status.label)}
+                    />
+                  )
+                }
+                content={
+                  <div className={styles.set}>
+                    {informationModel.lastModified && (
+                      <>
+                        <p>
+                          {localization.lastChanged}{" "}
+                          {formatDate(
+                            dateStringToDate(informationModel.lastModified),
+                          )}
+                        </p>
+                        <span>•</span>
+                      </>
+                    )}
+                    {informationModel.published
+                      ? localization.publicationState.publishedInFDK
+                      : localization.publicationState.unpublished}
+                  </div>
+                }
+              />
+            </li>
+          );
+        })}
+      </ul>
+    );
+  };
 
   return (
     <div className={styles.container}>
@@ -224,6 +227,7 @@ const InformationModelsPageClient = ({
                 className={styles.searchField}
                 placeholder={`${localization.search.search}...`}
                 value={searchTerm}
+                loading={isFetching}
                 onSearch={(value) => {
                   setSearchTerm(value);
                   setPage(0);
@@ -236,6 +240,9 @@ const InformationModelsPageClient = ({
                 value={sortValue}
               >
                 <option value="">{`${localization.choose} ${localization.search.sort.toLowerCase()}...`}</option>
+                <option value="relevance">
+                  {localization.search.sortOptions.RELEVANCE}
+                </option>
                 <option value="titleAsc">
                   {localization.search.sortOptions.TITLE_AÅ}
                 </option>
@@ -291,66 +298,9 @@ const InformationModelsPageClient = ({
         </SearchHitsLayout.LeftColumn>
         <SearchHitsLayout.MainColumn>
           <SearchHitContainer
-            searchHits={
-              paginatedInformationModels.length > 0 ? (
-                <ul className={styles.searchHits} role="list">
-                  {paginatedInformationModels.map(
-                    (informationModel: InformationModel) => {
-                      const status = findStatus(
-                        informationModel.content.status,
-                      );
-                      return (
-                        <li role="listitem" key={informationModel.id}>
-                          <SearchHit
-                            title={getTranslateText(
-                              informationModel.content.title,
-                            )}
-                            description={getTranslateText(
-                              informationModel.content.description,
-                            )}
-                            titleHref={`/catalogs/${catalogId}/information-models/${informationModel?.id}`}
-                            statusTag={
-                              status?.code &&
-                              status?.label && (
-                                <Tag.ProductStatus
-                                  statusKey={
-                                    status.code as ProductStatusTagProps["statusKey"]
-                                  }
-                                  statusLabel={getTranslateText(status.label)}
-                                />
-                              )
-                            }
-                            content={
-                              <div className={styles.set}>
-                                {informationModel.lastModified && (
-                                  <>
-                                    <p>
-                                      {localization.lastChanged}{" "}
-                                      {formatDate(
-                                        dateStringToDate(
-                                          informationModel.lastModified,
-                                        ),
-                                      )}
-                                    </p>
-                                    <span>•</span>
-                                  </>
-                                )}
-                                {informationModel.published
-                                  ? localization.publicationState.publishedInFDK
-                                  : localization.publicationState.unpublished}
-                              </div>
-                            }
-                          />
-                        </li>
-                      );
-                    },
-                  )}
-                </ul>
-              ) : null
-            }
+            searchHits={renderSearchHits()}
             noSearchHits={
-              !paginatedInformationModels ||
-              paginatedInformationModels.length === 0
+              !isPending && !error && informationModels.length === 0
             }
             paginationInfo={{
               currentPage: page ?? 0,

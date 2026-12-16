@@ -2,7 +2,6 @@
 
 import {
   deleteInformationModel as removeInformationModel,
-  getAllInformationModels,
   postInformationModel,
   publishInformationModel as publish,
   unpublishInformationModel as unpublish,
@@ -22,26 +21,6 @@ import {
   toInformationModelPatch,
   toInformationModelRegistration,
 } from "@information-model-catalog/utils/information-model-dto";
-
-export async function getInformationModels(
-  catalogId: string,
-): Promise<InformationModel[]> {
-  const session = await getValidSession();
-  if (!session) {
-    return redirectToSignIn();
-  }
-
-  const response = await getAllInformationModels(
-    catalogId,
-    session.accessToken,
-  );
-  if (response.status !== 200) {
-    throw new Error(
-      "getInformationModels failed with response code " + response.status,
-    );
-  }
-  return await response.json();
-}
 
 export async function createInformationModel(
   catalogId: string,

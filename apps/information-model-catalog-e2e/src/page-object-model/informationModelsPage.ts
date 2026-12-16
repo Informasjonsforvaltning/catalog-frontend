@@ -1,6 +1,9 @@
 import { expect, Locator, Page } from "@playwright/test";
 import type AxeBuilder from "@axe-core/playwright";
 
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export default class InformationModelsPage {
   readonly page: Page;
   readonly accessibilityBuilder: AxeBuilder;
@@ -11,6 +14,8 @@ export default class InformationModelsPage {
   readonly publishedFilterHeader: Locator;
   readonly publishedFilterPublished: Locator;
   readonly publishedFilterNotPublished: Locator;
+  readonly statusFilterHeader: Locator;
+  readonly sortSelect: Locator;
 
   constructor(page: Page, accessibilityBuilder: AxeBuilder) {
     this.page = page;
@@ -33,6 +38,11 @@ export default class InformationModelsPage {
     this.publishedFilterNotPublished = page.getByLabel("Ikke publisert", {
       exact: true,
     });
+    this.statusFilterHeader = page.getByRole("button", {
+      name: "Modellstatus",
+      exact: true,
+    });
+    this.sortSelect = page.getByRole("combobox", { name: "Sortering" });
   }
 
   async goto(catalogId: string) {
@@ -42,6 +52,41 @@ export default class InformationModelsPage {
   async search(query: string) {
     await this.searchInput.fill(query);
     await this.searchButton.click();
+  }
+
+  /**
+   * Runs `assertion` until it passes, reloading the page between tries.
+   * The search index lags the database, so a model created moments ago
+   * may not be found at first; the URL keeps the search, filters and sort.
+   */
+  async expectEventually(assertion: () => Promise<void>, timeout = 30_000) {
+    await expect(async () => {
+      await this.page.reload();
+      await assertion();
+    }).toPass({ timeout, intervals: [1_000, 2_000, 5_000] });
+  }
+
+  async selectSort(label: string) {
+    await this.sortSelect.selectOption({ label });
+  }
+
+  async filterStatus(label: string) {
+    const checkbox = this.page.getByLabel(label, { exact: true });
+    await checkbox.check();
+    await expect(checkbox).toBeChecked();
+  }
+
+  async expandStatusFilter() {
+    await this.expandFilter(this.statusFilterHeader);
+  }
+
+  /** Titles of the hits on the current page, in the order shown. */
+  async expectTitlesInOrder(titles: string[]) {
+    await expect(
+      this.informationModelCards
+        .getByRole("link")
+        .filter({ hasText: new RegExp(titles.map(escapeRegExp).join("|")) }),
+    ).toHaveText(titles);
   }
 
   private async expandFilter(header: Locator) {
