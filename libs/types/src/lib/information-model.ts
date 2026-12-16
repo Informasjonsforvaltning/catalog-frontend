@@ -81,3 +81,41 @@ export type InformationModelsPageSettings = {
     pubState: string[] | null;
   };
 };
+
+export type InformationModelSearchSortField =
+  | "RELEVANCE"
+  | "TITLE"
+  | "LAST_MODIFIED"
+  | "CREATED";
+
+export type InformationModelSearchSortDirection = "ASC" | "DESC";
+
+export interface InformationModelSearchSort {
+  field: InformationModelSearchSortField;
+  direction?: InformationModelSearchSortDirection;
+}
+
+export interface InformationModelSearchFilters {
+  published?: boolean;
+  status?: string[];
+}
+
+export interface InformationModelSearchRequest {
+  query?: string;
+  filters?: InformationModelSearchFilters;
+  sort?: InformationModelSearchSort;
+  page?: number;
+  size?: number;
+}
+
+export interface InformationModelSearchPageMeta {
+  number: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+export interface InformationModelSearchPage {
+  hits: InformationModel[];
+  page: InformationModelSearchPageMeta;
+}

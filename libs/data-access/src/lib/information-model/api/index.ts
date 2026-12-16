@@ -1,6 +1,9 @@
 "use server";
 
-import { InformationModelRegistration } from "@catalog-frontend/types";
+import {
+  InformationModelRegistration,
+  InformationModelSearchRequest,
+} from "@catalog-frontend/types";
 import { Operation } from "fast-json-patch";
 import {
   validateInformationModelID,
@@ -28,6 +31,31 @@ export const getAllInformationModels = async (
       "Content-Type": "application/json",
     },
     next: { tags: ["information-models"] },
+  };
+  return await fetch(resource, options);
+};
+
+export const searchInformationModels = async (
+  catalogId: string,
+  searchRequest: InformationModelSearchRequest,
+  accessToken: string,
+) => {
+  validateOrganizationNumber(catalogId, "searchInformationModels");
+  const encodedCatalogId = validateAndEncodeUrlSafe(
+    catalogId,
+    "catalog ID",
+    "searchInformationModels",
+  );
+
+  const resource = `${path}/catalogs/${encodedCatalogId}/information-models/search`;
+  const options: RequestInit = {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    method: "POST",
+    body: JSON.stringify(searchRequest),
+    cache: "no-store",
   };
   return await fetch(resource, options);
 };
