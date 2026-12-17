@@ -121,6 +121,17 @@ export const distributionSectionSchema = Yup.object().shape({
   }),
 });
 
+const singleMediaTypeSchema = Yup.array()
+  .nullable()
+  .max(1, localization.datasetForm.validation.singleMediaType);
+
+export const distributionModalSchema = distributionSectionSchema.shape({
+  format: Yup.array()
+    .nullable()
+    .max(1, localization.datasetForm.validation.singleFormat),
+  mediaType: singleMediaTypeSchema,
+});
+
 export const rightsSchema = Yup.object().shape({
   type: Yup.string().required(
     localization.datasetForm.validation.mobilityRights,
@@ -142,7 +153,9 @@ export const mobilityDistributionSectionSchema = Yup.object().shape({
   rights: rightsSchema,
   format: Yup.array()
     .min(1, localization.datasetForm.validation.format)
+    .max(1, localization.datasetForm.validation.singleFormat)
     .required(localization.datasetForm.validation.format),
+  mediaType: singleMediaTypeSchema,
   downloadURL: Yup.array()
     .nullable()
     .of(

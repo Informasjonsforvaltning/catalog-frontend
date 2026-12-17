@@ -45,7 +45,7 @@ import { FastField, FieldArray, Formik, getIn } from "formik";
 import styles from "./distributions.module.scss";
 import { distributionTemplate } from "../../utils/dataset-initial-values";
 import {
-  distributionSectionSchema,
+  distributionModalSchema,
   mobilityDistributionSectionSchema,
 } from "../../utils/validation-schema";
 import { ToggleFieldButton } from "@dataset-catalog/components/dataset-form/components/toggle-field-button";
@@ -396,6 +396,7 @@ export const DistributionModal = ({
         mediaTypes,
         loadingSelectedMediaTypes,
         searchingMediaTypes,
+        errors,
       }: any) => {
         const mediaTypeValues = nonEmptyValues(values?.mediaType);
 
@@ -427,6 +428,14 @@ export const DistributionModal = ({
                 isFetching={loadingSelectedMediaTypes || searchingMediaTypes}
                 showCodeAsDescription={true}
                 inputRef={(el) => setInputRef("mediaType", el)}
+                multiple={false}
+                error={
+                  typeof errors?.mediaType === "string"
+                    ? errors.mediaType
+                    : mediaTypeValues.length > 1
+                      ? localization.datasetForm.validation.singleMediaType
+                      : undefined
+                }
               />
             </FieldsetWithDelete>
           </Fieldset>
@@ -686,7 +695,7 @@ export const DistributionModal = ({
           validationSchema={
             isMobility
               ? mobilityDistributionSectionSchema
-              : distributionSectionSchema
+              : distributionModalSchema
           }
           onSubmit={handleSubmit}
         >
@@ -1053,10 +1062,14 @@ export const DistributionModal = ({
                             loadingSelectedFileTypes || searchingFileTypes
                           }
                           inputRef={(el) => setInputRef("format", el)}
+                          multiple={false}
                           error={
                             typeof errors.format === "string"
                               ? errors.format
-                              : undefined
+                              : (values?.format ?? []).length > 1
+                                ? localization.datasetForm.validation
+                                    .singleFormat
+                                : undefined
                           }
                         />
                       </Fieldset>
