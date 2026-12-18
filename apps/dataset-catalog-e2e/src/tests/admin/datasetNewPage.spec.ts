@@ -110,7 +110,7 @@ runTestAsAdmin(
     // Expand the two code list fields without selecting anything. This is the
     // exact trigger for #1441: expanding used to put an empty value into the
     // array, which was then submitted.
-    await editPage.expandDistributionField("Legg til medietyper");
+    await editPage.expandDistributionField("Legg til medietype");
     await editPage.expandDistributionField("Legg til tilgangstjeneste");
 
     // Title, description, format and licence are deliberately left untouched

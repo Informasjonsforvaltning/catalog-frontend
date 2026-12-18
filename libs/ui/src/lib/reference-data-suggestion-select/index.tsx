@@ -19,6 +19,7 @@ interface Props {
   inputRef?: Ref<HTMLInputElement>;
   error?: string;
   placeholder?: string;
+  multiple?: boolean;
 }
 
 export function ReferenceDataSuggestionSelect({
@@ -32,6 +33,7 @@ export function ReferenceDataSuggestionSelect({
   inputRef,
   error,
   placeholder = `${localization.search.search}...`,
+  multiple = true,
 }: Props) {
   const referenceDataOptions = useMemo(
     () => [
@@ -83,6 +85,22 @@ export function ReferenceDataSuggestionSelect({
       }),
     [formikValues, options],
   );
+
+  if (!multiple && (formikValues ?? []).length <= 1) {
+    return (
+      <SearchSuggestionSelect
+        emptyMessage={localization.search.noHits}
+        error={error}
+        inputRef={inputRef}
+        isFetching={isFetching}
+        onSearch={onSearch}
+        onValueChange={(value) => onValueChange(value ? [value] : [])}
+        options={options}
+        placeholder={placeholder}
+        value={formikValues?.[0]}
+      />
+    );
+  }
 
   return (
     <SearchSuggestionSelect
