@@ -90,7 +90,7 @@ export default class DataServiceEditPage {
     this.endpointDescriptionEnInput =
       this.endpointDescriptionGroup.getByLabel("Engelsk");
     this.keywordsGroup = page.getByRole("group", {
-      name: "Emneord Hjelp til utfylling Anbefalt",
+      name: "Nøkkelord Hjelp til utfylling Anbefalt",
     });
     this.keywordsNbInput = this.keywordsGroup.getByLabel("Bokmål");
     this.keywordsNnInput = this.keywordsGroup.getByLabel("Nynorsk");
@@ -294,7 +294,7 @@ export default class DataServiceEditPage {
   ) {
     await this.fillLanguageField(
       keywords,
-      "Emneord Hjelp til utfylling Anbefalt",
+      "Nøkkelord Hjelp til utfylling Anbefalt",
       open,
       clear,
     );

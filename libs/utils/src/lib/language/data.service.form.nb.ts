@@ -26,7 +26,7 @@ export const dataServiceFormNb = {
     status:
       "Brukes til å oppgi tjenestens modenhet, velges fra EU's kontrollerte vokabular _Distribution status_.",
     keywords:
-      "Oppgi emneord (eller tag) som beskriver datatjenesten, f.eks. _eksempel_, _datatjeneste_ (bokmål) / _example_, _data service_ (Engelsk).",
+      "Oppgi nøkkelord (eller tag) som beskriver datatjenesten, f.eks. _eksempel_, _datatjeneste_ (bokmål) / _example_, _data service_ (engelsk).",
     version: "Versjon av API-et, f.eks. 1.0.0 eller v2.",
     servesDataset:
       "Brukes til å referere til datasett som datatjenesten kan distribuere.",
@@ -72,7 +72,7 @@ export const dataServiceFormNb = {
     pages: "Annen dokumentasjon",
     license: "Lisens",
     status: "Status",
-    keywords: "Emneord",
+    keywords: "Nøkkelord",
     version: "Versjon",
     availability: "Tilgjengelighet",
     dataServiceID: "API-ID",
