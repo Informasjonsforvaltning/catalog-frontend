@@ -1010,7 +1010,7 @@ export default class DatasetEditPage {
   async fillKeywords(keywords: LocalizedStrings) {
     await this.fillLanguageField(
       keywords,
-      "Emneord",
+      "Nøkkelord",
       ["Bokmål", "Nynorsk", "Engelsk"],
       false,
     );
