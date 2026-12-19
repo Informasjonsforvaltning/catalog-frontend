@@ -3,6 +3,7 @@
 import {
   InformationModelSearchPage,
   InformationModelSearchRequest,
+  ResourceHistoryPage,
 } from "@catalog-frontend/types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
@@ -43,4 +44,44 @@ export const useSearchInformationModels = (
     },
     placeholderData: keepPreviousData,
     enabled: Boolean(catalogId),
+  });
+
+export const informationModelHistoryQueryKey = "informationModelHistory";
+
+export const HISTORY_PAGE_SIZE = 10;
+
+export const useGetInformationModelHistory = ({
+  catalogId,
+  informationModelId,
+  page,
+}: {
+  catalogId: string;
+  informationModelId: string;
+  page: number;
+}) =>
+  useQuery<ResourceHistoryPage, InformationModelApiError>({
+    queryKey: [
+      informationModelHistoryQueryKey,
+      catalogId,
+      informationModelId,
+      page,
+    ],
+    queryFn: async () => {
+      const query = new URLSearchParams({
+        page: String(page - 1),
+        size: String(HISTORY_PAGE_SIZE),
+      });
+      const response = await fetch(
+        `/api/catalogs/${encodeURIComponent(catalogId)}/information-models/${encodeURIComponent(informationModelId)}/history?${query.toString()}`,
+      );
+      if (!response.ok) {
+        throw new InformationModelApiError(
+          `Failed to get information model history: ${response.status}`,
+          response.status,
+        );
+      }
+      return response.json();
+    },
+    placeholderData: keepPreviousData,
+    enabled: Boolean(catalogId && informationModelId),
   });

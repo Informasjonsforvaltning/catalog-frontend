@@ -16,6 +16,10 @@ import styles from "./information-model-details-page.module.css";
 import { LeftColumn } from "../../../../../components/details-page-columns/details-page-left-column";
 import { RightColumn } from "../../../../../components/details-page-columns/details-page-right-column";
 import { useRouter } from "next/navigation";
+import { Tabs } from "@digdir/designsystemet-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { InformationModelHistoryTab } from "./information-model-history-tab";
+import { informationModelHistoryQueryKey } from "@information-model-catalog/hooks/information-models";
 
 interface InformationModelDetailsPageProps {
   informationModel: InformationModel;
@@ -43,6 +47,7 @@ const InformationModelDetailsPageClient = ({
   const [currentInformationModel, setCurrentInformationModel] =
     useState(informationModel);
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     setCurrentInformationModel(informationModel);
@@ -74,6 +79,14 @@ const InformationModelDetailsPageClient = ({
 
   const handlePublishedChange = (published: boolean) => {
     setCurrentInformationModel((prev) => ({ ...prev, published }));
+    // Publishing can bump the version number, which catalog-backend records as a change.
+    queryClient.invalidateQueries({
+      queryKey: [
+        informationModelHistoryQueryKey,
+        catalogId,
+        informationModelId,
+      ],
+    });
   };
 
   const status = statuses.find(
@@ -138,6 +151,21 @@ const InformationModelDetailsPageClient = ({
             searchEnv={searchEnv}
             fdkBaseUri={fdkBaseUri}
           />
+          <div className={styles.tabs}>
+            <Tabs defaultValue="history" data-size="sm">
+              <Tabs.List>
+                <Tabs.Tab value="history">
+                  {localization.changeHistory}
+                </Tabs.Tab>
+              </Tabs.List>
+              <Tabs.Panel value="history">
+                <InformationModelHistoryTab
+                  catalogId={catalogId}
+                  informationModelId={informationModelId}
+                />
+              </Tabs.Panel>
+            </Tabs>
+          </div>
         </DetailsPageLayout.Left>
         <DetailsPageLayout.Right>
           <RightColumn

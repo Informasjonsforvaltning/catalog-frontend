@@ -570,6 +570,7 @@ ___Merk:__ Maksimal filstørrelse for opplastning er {0} MB. CSV/JSON-filer kan 
 
   history: {
     noChanges: "Ingen endringer er gjort",
+    fetchFailed: "Kunne ikke hente endringshistorikk. Prøv igjen senere.",
   },
 
   publicationState: {
