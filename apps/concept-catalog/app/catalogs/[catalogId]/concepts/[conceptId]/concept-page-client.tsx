@@ -19,12 +19,12 @@ import {
   InfoCard,
   Spinner,
   Button,
-  Pagination,
   DetailsPageLayout,
   Tag,
   LinkButton,
   HelpMarkdown,
   ConfirmModal,
+  HistoryList,
 } from "@catalog-frontend/ui";
 import { Markdown } from "@fellesdatakatalog/ui";
 import {
@@ -711,45 +711,21 @@ export const ConceptPageClient = ({
       setHistoryCurrentPage(page);
     };
 
-    return getHistoryStatus === "pending" ? (
-      <Spinner size="md" />
-    ) : getHistoryData?.updates?.length === 0 ? (
-      <span>{localization.history.noChanges}</span>
-    ) : (
-      <>
-        <>
-          {getHistoryData.updates?.length > 0 &&
-            getHistoryData.updates.map((update: Update) => (
-              <Details key={`history-${update.id}`}>
-                <Details.Summary className={classes.historyHeader}>
-                  <span>{update.person.name}</span>
-                  <span>{formatISO(update.datetime)}</span>
-                </Details.Summary>
-                <Details.Content>
-                  {update.operations?.map((operation, i) => (
-                    <div
-                      key={`operation-${i}`}
-                      className={classes.historyOperation}
-                    >
-                      <div>
-                        {operation.op} - {operation.path}
-                      </div>
-                      <div>{JSON.stringify(operation.value)}</div>
-                    </div>
-                  ))}
-                </Details.Content>
-              </Details>
-            ))}
-        </>
-        {getHistoryData.updates?.length > 0 && (
-          <Pagination
-            className={classes.historyPagination}
-            onChange={handleHistoryPageChange}
-            totalPages={getHistoryData.pagination.totalPages ?? 0}
-            currentPage={historyCurrentPage}
-          />
-        )}
-      </>
+    const updates: Update[] = getHistoryData?.updates ?? [];
+
+    return (
+      <HistoryList
+        isLoading={getHistoryStatus === "pending"}
+        entries={updates.map((update) => ({
+          id: update.id,
+          personName: update.person?.name,
+          datetime: update.datetime,
+          operations: update.operations ?? [],
+        }))}
+        totalPages={getHistoryData?.pagination?.totalPages ?? 0}
+        currentPage={historyCurrentPage}
+        onPageChange={handleHistoryPageChange}
+      />
     );
   };
 

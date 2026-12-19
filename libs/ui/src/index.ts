@@ -1,4 +1,6 @@
 export * from "./lib/accordion-item";
+export * from "./lib/activity-log-list";
+export * from "./lib/activity-log-pagination";
 export * from "./lib/auth-session-modal";
 export * from "./lib/breadcrumbs";
 export * from "./lib/button";
@@ -25,6 +27,7 @@ export * from "./lib/formik-optional-fields-fieldset";
 export * from "./lib/reference-data-suggestion-select";
 export * from "./lib/header";
 export * from "./lib/help-markdown";
+export * from "./lib/history-list";
 export * from "./lib/icon";
 export * from "./lib/import-result-details";
 export * from "./lib/import-results-table";

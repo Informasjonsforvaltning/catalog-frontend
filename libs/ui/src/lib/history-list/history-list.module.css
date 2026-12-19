@@ -1,0 +1,29 @@
+.header span:first-of-type {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.header span:first-of-type > span {
+  white-space: nowrap;
+}
+
+.header span:first-of-type > span:first-of-type {
+  font-weight: 700;
+}
+
+.operation {
+  padding: 1rem;
+}
+
+.operation:not(:last-of-type) {
+  margin-bottom: 1rem;
+}
+
+.operation:nth-of-type(2n) {
+  background-color: var(--ds-color-neutral-surface-tinted);
+}
+
+.pagination {
+  margin-top: 1rem;
+}
