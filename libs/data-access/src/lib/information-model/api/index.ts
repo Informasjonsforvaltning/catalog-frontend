@@ -230,3 +230,61 @@ export const unpublishInformationModel = async (
   };
   return await fetch(resource, options);
 };
+
+const historyQuery = (page: number, size: number) =>
+  new URLSearchParams({ page: String(page), size: String(size) }).toString();
+
+export const getInformationModelCatalogHistory = async (
+  catalogId: string,
+  accessToken: string,
+  page = 0,
+  size = 20,
+) => {
+  validateOrganizationNumber(catalogId, "getInformationModelCatalogHistory");
+  const encodedCatalogId = validateAndEncodeUrlSafe(
+    catalogId,
+    "catalog ID",
+    "getInformationModelCatalogHistory",
+  );
+
+  const resource = `${path}/catalogs/${encodedCatalogId}/history/information-models?${historyQuery(page, size)}`;
+  const options: RequestInit = {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+  };
+  return await fetch(resource, options);
+};
+
+export const getInformationModelHistory = async (
+  catalogId: string,
+  informationModelId: string,
+  accessToken: string,
+  page = 0,
+  size = 10,
+) => {
+  validateOrganizationNumber(catalogId, "getInformationModelHistory");
+  validateInformationModelID(informationModelId, "getInformationModelHistory");
+  const encodedCatalogId = validateAndEncodeUrlSafe(
+    catalogId,
+    "catalog ID",
+    "getInformationModelHistory",
+  );
+  const encodedInformationModelId = validateAndEncodeUrlSafe(
+    informationModelId,
+    "information model ID",
+    "getInformationModelHistory",
+  );
+
+  const resource = `${path}/catalogs/${encodedCatalogId}/information-models/${encodedInformationModelId}/history?${historyQuery(page, size)}`;
+  const options: RequestInit = {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+  };
+  return await fetch(resource, options);
+};
