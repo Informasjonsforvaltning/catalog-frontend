@@ -19,6 +19,7 @@ export * from "./lib/internal-field";
 export * from "./lib/json-patch";
 export * from "./lib/localization";
 export * from "./lib/organization";
+export * from "./lib/page-meta";
 export * from "./lib/reference-data";
 export * from "./lib/service";
 export * from "./lib/storage-data";

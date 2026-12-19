@@ -1,3 +1,4 @@
+import { PageMeta } from "./page-meta";
 import { Version } from "./concept";
 import { LocalizedStrings } from "./localization";
 
@@ -108,12 +109,7 @@ export interface InformationModelSearchRequest {
   size?: number;
 }
 
-export interface InformationModelSearchPageMeta {
-  number: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-}
+export type InformationModelSearchPageMeta = PageMeta;
 
 export interface InformationModelSearchPage {
   hits: InformationModel[];
