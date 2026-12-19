@@ -44,9 +44,3 @@
   font-size: 1.5rem;
   padding: var(--ds-size-8);
 }
-
-.pagination {
-  display: flex;
-  justify-content: center;
-  padding: var(--ds-size-4) 0;
-}

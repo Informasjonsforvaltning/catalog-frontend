@@ -1,0 +1,36 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding-top: 10px;
+  padding-bottom: 37px;
+}
+
+.listItem {
+  background-color: white;
+  border: 1px solid #dfe1e2;
+  border-radius: 8px;
+}
+
+.listContent {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5em 3em;
+}
+
+.heading {
+  color: #2d3741;
+}
+
+.text {
+  display: flex;
+  gap: 0.75em;
+  color: #2d3741;
+}
+
+.noHits {
+  justify-self: center;
+  align-self: center;
+  font-size: 1.5rem;
+  padding: var(--ds-size-8);
+}
