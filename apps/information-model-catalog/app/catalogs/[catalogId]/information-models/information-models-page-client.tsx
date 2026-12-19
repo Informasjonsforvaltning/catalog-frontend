@@ -38,6 +38,7 @@ import {
 import { isEmpty } from "lodash";
 import { useSearchInformationModels } from "@information-model-catalog/hooks/information-models";
 import { toSearchRequest } from "@information-model-catalog/utils/information-model-search";
+import { CatalogTabsLayout } from "@information-model-catalog/components/catalog-tabs-layout";
 
 const itemPerPage = 5;
 /** catalog-backend only pages through the first 10 000 hits. */
@@ -218,7 +219,7 @@ const InformationModelsPageClient = ({
   };
 
   return (
-    <div className={styles.container}>
+    <CatalogTabsLayout catalogId={catalogId} activeTab="informationModels">
       <SearchHitsLayout>
         <SearchHitsLayout.SearchRow>
           <div className={styles.searchRow}>
@@ -313,7 +314,7 @@ const InformationModelsPageClient = ({
           />
         </SearchHitsLayout.MainColumn>
       </SearchHitsLayout>
-    </div>
+    </CatalogTabsLayout>
   );
 };
 

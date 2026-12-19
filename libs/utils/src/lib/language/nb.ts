@@ -679,6 +679,7 @@ ___Merk:__ Maksimal filstørrelse for opplastning er {0} MB. CSV/JSON-filer kan 
       DRAFT: "Utkast",
     },
     modelStatus: "Modellstatus",
+    informationModels: "Informasjonsmodellbeskrivelser",
     searchInformationModel: "Søk etter informasjonsmodellbeskrivelse",
     button: {
       newInformationModel: "Legg til informasjonsmodellbeskrivelse",

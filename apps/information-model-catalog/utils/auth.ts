@@ -16,12 +16,14 @@ type PageParams = {
   catalogId: string;
   informationModelId?: string | undefined | null;
 };
+type SearchParams = Record<string, string | string[] | undefined>;
 type PagePath = (params: PageParams) => string;
 type Render = (
   props: {
     session: ValidSession;
     hasWritePermission: boolean;
     hasAdminPermission: boolean;
+    searchParams: SearchParams;
   } & PageParams,
 ) => Promise<ReactNode>;
 
@@ -30,8 +32,15 @@ const withProtectedPage = (
   permissions: "read" | "write" | "admin",
   render: Render,
 ) => {
-  return async ({ params }: { params: Promise<PageParams> }) => {
+  return async ({
+    params,
+    searchParams,
+  }: {
+    params: Promise<PageParams>;
+    searchParams?: Promise<SearchParams>;
+  }) => {
     const { catalogId, informationModelId } = await params;
+    const resolvedSearchParams = (await searchParams) ?? {};
 
     if (!validOrganizationNumber(catalogId)) {
       redirect("/not-found", RedirectType.replace);
@@ -77,6 +86,7 @@ const withProtectedPage = (
     return await render({
       catalogId,
       informationModelId,
+      searchParams: resolvedSearchParams,
       session,
       hasWritePermission,
       hasAdminPermission,
