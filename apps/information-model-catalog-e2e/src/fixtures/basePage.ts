@@ -4,6 +4,7 @@ import LoginPage from "../page-object-model/loginPage";
 import InformationModelsPage from "../page-object-model/informationModelsPage";
 import InformationModelDetailPage from "../page-object-model/informationModelDetailPage";
 import InformationModelEditPage from "../page-object-model/informationModelEditPage";
+import ActivityLogPage from "../page-object-model/activityLogPage";
 import {
   adminAuthFile,
   createInformationModel,
@@ -24,6 +25,7 @@ type Fixtures = {
   informationModelsPage: InformationModelsPage;
   informationModelDetailPage: InformationModelDetailPage;
   informationModelEditPage: InformationModelEditPage;
+  activityLogPage: ActivityLogPage;
   adminApi: APIRequestContext;
   createdModels: CreatedModels;
 };
@@ -43,6 +45,9 @@ export const test = base.extend<Fixtures>({
   },
   informationModelEditPage: async ({ page, accessibilityBuilder }, use) => {
     await use(new InformationModelEditPage(page, accessibilityBuilder));
+  },
+  activityLogPage: async ({ page }, use) => {
+    await use(new ActivityLogPage(page));
   },
   adminApi: async ({ playwright, baseURL }, use) => {
     const context = await playwright.request.newContext({
