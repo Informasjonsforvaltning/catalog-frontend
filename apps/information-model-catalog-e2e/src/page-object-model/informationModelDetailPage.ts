@@ -8,6 +8,8 @@ export default class InformationModelDetailPage {
   readonly informationModelId: Locator;
   readonly contactPoint: Locator;
   readonly confirmDeleteDialog: Locator;
+  readonly historyTab: Locator;
+  readonly history: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -17,6 +19,8 @@ export default class InformationModelDetailPage {
     this.informationModelId = page.getByTestId("information-model-id");
     this.contactPoint = page.getByTestId("information-model-contact-point");
     this.confirmDeleteDialog = this.confirmDialog("Bekreft sletting");
+    this.historyTab = page.getByRole("tab", { name: "Endringshistorikk" });
+    this.history = page.getByTestId("information-model-history");
   }
 
   async goto(catalogId: string, informationModelId: string) {
@@ -85,5 +89,24 @@ export default class InformationModelDetailPage {
 
   async expectContactPoint(text: string) {
     await expect(this.contactPoint).toContainText(text);
+  }
+
+  /** Each change is a collapsed details element, toggled by a button. */
+  private historyEntries() {
+    return this.history.getByRole("button", { expanded: false });
+  }
+
+  async openHistory() {
+    await this.historyTab.click();
+    await expect(this.historyTab).toHaveAttribute("aria-selected", "true");
+  }
+
+  async expectHistoryEntryCount(count: number) {
+    await expect(this.historyEntries()).toHaveCount(count);
+  }
+
+  async expectNewestChangeToContain(text: string) {
+    await this.historyEntries().first().click();
+    await expect(this.history).toContainText(text);
   }
 }
