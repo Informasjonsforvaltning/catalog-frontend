@@ -10,7 +10,7 @@ import {
   Card,
   ValidationMessage,
   Fieldset,
-  Heading,
+  Label,
   Paragraph,
   Popover,
   Tag,
@@ -180,12 +180,14 @@ export const DefinitionSection = ({
                 >
                   <Card.Block className={styles.definitionHeader}>
                     <div>
-                      <Heading level={3} data-size="2xs">
-                        {
-                          localization.conceptForm.fieldLabel
-                            .definitionTargetGroupFull[name]
-                        }
-                      </Heading>
+                      <Label data-size="sm" asChild>
+                        <h3>
+                          {
+                            localization.conceptForm.fieldLabel
+                              .definitionTargetGroupFull[name]
+                          }
+                        </h3>
+                      </Label>
                       {def.kildebeskrivelse?.kilde?.length ? (
                         <Popover.TriggerContext>
                           <Popover.Trigger asChild>
@@ -274,7 +276,9 @@ export const DefinitionSection = ({
                     </div>
                   </Card.Block>
                   <div className={styles.definitionContent}>
-                    <Paragraph>{getTranslateText(def.tekst)}</Paragraph>
+                    <Paragraph data-size="sm">
+                      {getTranslateText(def.tekst)}
+                    </Paragraph>
                     <div className={styles.languageTags}>
                       {allowedLanguages
                         .filter((lang) => def.tekst[lang])
