@@ -10,8 +10,10 @@ import {
   standardSchema,
   uriWithLabelSchema,
 } from "@catalog-frontend/ui";
+import { Reference } from "@catalog-frontend/types";
 import * as Yup from "yup";
 import { isEmpty } from "lodash";
+import { isSameReference } from "./reference-draft";
 
 const contactPointDraftValidationSchema = Yup.array().of(
   Yup.object().shape({
@@ -178,6 +180,88 @@ export const referenceSchema = Yup.object().shape({
   ),
   source: Yup.string().required(localization.datasetForm.validation.relation),
 });
+
+type DuplicateReferenceOptions = {
+  existingReferences?: Reference[];
+  getDatasetLabel?: (uri: string) => string;
+};
+
+const findDuplicateSources = (
+  existingReferences: Reference[],
+  referenceType: string | undefined,
+  sources: string[],
+) =>
+  referenceType
+    ? sources.filter((source) =>
+        existingReferences.some((reference) =>
+          isSameReference(reference, { referenceType, source }),
+        ),
+      )
+    : [];
+
+const duplicateRelationMessage = (
+  duplicates: string[],
+  getDatasetLabel: (uri: string) => string,
+) =>
+  String(
+    localization.formatString(
+      localization.datasetForm.validation.duplicateRelation,
+      duplicates.map(getDatasetLabel).join(", "),
+    ),
+  );
+
+export const referenceBatchSchema = ({
+  existingReferences = [],
+  getDatasetLabel = (uri) => uri,
+}: DuplicateReferenceOptions = {}) =>
+  Yup.object().shape({
+    referenceType: Yup.string().required(
+      localization.datasetForm.validation.relation,
+    ),
+    sources: Yup.array()
+      .of(Yup.string().required(localization.datasetForm.validation.relation))
+      .required(localization.datasetForm.validation.relation)
+      .min(1, localization.datasetForm.validation.relation)
+      .test("unique-reference", function (sources) {
+        const duplicates = findDuplicateSources(
+          existingReferences,
+          this.parent.referenceType,
+          sources ?? [],
+        );
+        return (
+          duplicates.length === 0 ||
+          this.createError({
+            message: duplicateRelationMessage(duplicates, getDatasetLabel),
+          })
+        );
+      }),
+  });
+
+export const editReferenceSchema = ({
+  existingReferences = [],
+  index,
+  getDatasetLabel = (uri) => uri,
+}: DuplicateReferenceOptions & { index: number }) => {
+  const otherReferences = existingReferences.filter((_, i) => i !== index);
+
+  return referenceSchema.shape({
+    source: Yup.string()
+      .required(localization.datasetForm.validation.relation)
+      .test("unique-reference", function (source) {
+        const duplicates = findDuplicateSources(
+          otherReferences,
+          this.parent.referenceType,
+          source ? [source] : [],
+        );
+        return (
+          duplicates.length === 0 ||
+          this.createError({
+            message: duplicateRelationMessage(duplicates, getDatasetLabel),
+          })
+        );
+      }),
+  });
+};
 
 const precisionToUnit = (
   precision: FlexiblePrecision,

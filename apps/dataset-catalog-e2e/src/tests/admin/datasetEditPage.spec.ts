@@ -5,6 +5,11 @@ import {
   createDataset,
   uniqueString,
 } from "../../utils/helpers";
+import {
+  mockDatasetSearch,
+  RELATION_DATASETS,
+  RELATION_SEARCH,
+} from "../../utils/dataset-search";
 import { accessRightPublic } from "@catalog-frontend/utils";
 import EditPage from "../../page-object-model/datasetEditPage";
 import DatasetDetailPage from "../../page-object-model/datasetDetailPage";
@@ -397,7 +402,7 @@ runTestAsAdmin(
     await editPage.clickAddRelation();
     await editPage.fillRelationForm({
       relationType: "Er en del av",
-      dataset: "Sammenslåing data.norge",
+      datasets: ["Sammenslåing data.norge"],
     });
 
     await editPage.clickAddRelatedResource();
@@ -417,6 +422,142 @@ runTestAsAdmin(
     );
     await detailPage.expectRelationTitle("Sammenslåing data.norge");
     await detailPage.expectRelationType("Er en del av");
+  },
+);
+
+runTestAsAdmin(
+  "should add several relations with the same relation type at once",
+  async ({ page, datasetsPage, playwright }) => {
+    await mockDatasetSearch(page);
+    const dataset = await createRandomDataset(playwright);
+    const detailPage: DatasetDetailPage = datasetsPage.detailPage;
+    const editPage: DatasetEditPage = datasetsPage.editPage;
+
+    await detailPage.goto(process.env.E2E_CATALOG_ID as string, dataset.id);
+    await detailPage.clickEditButton();
+
+    await editPage.clickAddRelation();
+    await editPage.fillRelationForm({
+      relationType: "Refererer",
+      datasets: RELATION_DATASETS,
+      search: RELATION_SEARCH,
+    });
+
+    for (const title of RELATION_DATASETS) {
+      await editPage.expectRelationRow("Refererer", title);
+    }
+
+    await editPage.clickSaveButton();
+
+    await detailPage.goto(process.env.E2E_CATALOG_ID as string, dataset.id);
+    for (const title of RELATION_DATASETS) {
+      await detailPage.expectRelationRow("Refererer", title);
+    }
+  },
+);
+
+runTestAsAdmin(
+  "should show an error when adding a relation that already exists",
+  async ({ page, datasetsPage, playwright }) => {
+    await mockDatasetSearch(page);
+    const dataset = await createRandomDataset(playwright);
+    const detailPage: DatasetDetailPage = datasetsPage.detailPage;
+    const editPage: DatasetEditPage = datasetsPage.editPage;
+    const [existing, other] = RELATION_DATASETS;
+
+    await detailPage.goto(process.env.E2E_CATALOG_ID as string, dataset.id);
+    await detailPage.clickEditButton();
+
+    await editPage.clickAddRelation();
+    await editPage.fillRelationForm({
+      relationType: "Refererer",
+      datasets: [existing],
+      search: RELATION_SEARCH,
+    });
+    await editPage.expectRelationRow("Refererer", existing);
+
+    await editPage.clickAddRelation();
+    await editPage.selectRelationType("Refererer");
+    await editPage.selectRelationDatasets([existing, other], RELATION_SEARCH);
+    await editPage.expectRelationOptionAlreadyRelated(existing);
+    await editPage.expectRelationError(
+      `Relasjonen finnes allerede for: ${existing}.`,
+    );
+
+    await editPage.submitRelationForm();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await editPage.expectRelationRowCount(existing, 1);
+    await editPage.expectRelationRowCount(other, 0);
+
+    await editPage.selectRelationType("Er relatert til");
+    await expect(page.getByText("Relasjonen finnes allerede for")).toBeHidden();
+    await editPage.submitRelationForm();
+
+    await editPage.expectRelationRowCount(existing, 2);
+    await editPage.expectRelationRow("Er relatert til", other);
+  },
+);
+
+runTestAsAdmin(
+  "should only change the edited relation",
+  async ({ page, datasetsPage, playwright }) => {
+    await mockDatasetSearch(page);
+    const dataset = await createRandomDataset(playwright);
+    const detailPage: DatasetDetailPage = datasetsPage.detailPage;
+    const editPage: DatasetEditPage = datasetsPage.editPage;
+    const [first, second] = RELATION_DATASETS;
+
+    await detailPage.goto(process.env.E2E_CATALOG_ID as string, dataset.id);
+    await detailPage.clickEditButton();
+
+    await editPage.clickAddRelation();
+    await editPage.fillRelationForm({
+      relationType: "Refererer",
+      datasets: [first, second],
+      search: RELATION_SEARCH,
+    });
+
+    await editPage.clickEditRelation(second);
+    await editPage.selectRelationType("Er relatert til");
+    await editPage.submitRelationUpdate();
+
+    await editPage.expectRelationRow("Refererer", first);
+    await editPage.expectRelationRow("Er relatert til", second);
+  },
+);
+
+runTestAsAdmin(
+  "should open an empty relation form after adding or dismissing",
+  async ({ page, datasetsPage, playwright }) => {
+    await mockDatasetSearch(page);
+    const dataset = await createRandomDataset(playwright);
+    const detailPage: DatasetDetailPage = datasetsPage.detailPage;
+    const editPage: DatasetEditPage = datasetsPage.editPage;
+    const [added, dismissed] = RELATION_DATASETS;
+
+    await detailPage.goto(process.env.E2E_CATALOG_ID as string, dataset.id);
+    await detailPage.clickEditButton();
+
+    await editPage.clickAddRelation();
+    await editPage.fillRelationForm({
+      relationType: "Refererer",
+      datasets: [added],
+      search: RELATION_SEARCH,
+    });
+    await editPage.expectRelationRow("Refererer", added);
+
+    await editPage.clickAddRelation();
+    await editPage.expectRelationFormEmpty();
+
+    for (const method of ["cancel", "close", "escape"] as const) {
+      await editPage.selectRelationType("Refererer");
+      await editPage.selectRelationDatasets([dismissed], RELATION_SEARCH);
+      await editPage.dismissRelationForm(method);
+      await editPage.expectRelationRowCount(dismissed, 0);
+
+      await editPage.clickAddRelation();
+      await editPage.expectRelationFormEmpty();
+    }
   },
 );
 

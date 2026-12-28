@@ -1,4 +1,5 @@
 export const datasetFormNb = {
+  alreadyRelated: "Allerede lagt til",
   helptext: {
     title:
       "Tittelen gir andre et førsteinntrykk av datasettet, derfor er det viktig at denne er presist og forståelig formulert. Den skal kunne forstås av folk flest, derfor bør interne formuleringer og forkortelser unngås. For at datasettet skal bli lettere å finne, oppgi tittelen på flere språk.",
@@ -87,6 +88,8 @@ Dersom man velger en åpen lisens, vil datasettet bli merket med "Åpne data".`,
       "Lenke til en standard, spesifikasjon eller et etablert skjema som datasettet er i samsvar med.",
     references:
       "Oppgi hvilken kobling dette datasettet har til et annet datasett. For eksempel: Dersom dette datasettet er ment å erstatte et annet datasett, velger du relasjonen «erstatter» og datasettet det skal erstatte.\n\nRelasjonene «er en del av», «er versjon av», «er erstattet av» og «refererer» er motsatte relasjoner av «har del», «har versjon», «erstatter» og «er referert av». De kan brukes i tillegg til, men ikke i stedet for, disse. Bruker du for eksempel «er erstattet av» her, bør det andre datasettet også ha relasjonen «erstatter» til dette datasettet.",
+    referenceDatasets:
+      "Du kan velge flere datasett. Alle får den valgte relasjonstypen.",
     inSeries: "Velg en datasettserie som dette datasettet er en del av.",
     relatedResources: "En beslektet ressurs, uten spesifisert relasjonstype.",
     informationModelsFromFDK: "Informasjonsmodell fra data.norge.no.",
@@ -250,6 +253,8 @@ Dersom man velger en åpen lisens, vil datasettet bli merket med "Åpne data".`,
     contacPointName: "Navn på kontaktpunkt er obligatorisk",
     accessUrlRequired: "Tilgangslenke må fylles ut.",
     relation: "Begge verdiene må fylles ut for å legge til en relasjon.",
+    duplicateRelation:
+      "Relasjonen finnes allerede for: {0}. Fjern datasettet eller velg en annen relasjonstype.",
     mobilityTheme: "Minst ett mobility-tema må være valgt.",
     mobilityDataStandard: "Minst en datastandard må være valgt.",
     mobilityRights: "Rettigheter må velges.",
