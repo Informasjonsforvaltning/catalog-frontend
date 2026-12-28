@@ -878,7 +878,10 @@ export default class DatasetEditPage {
   private async closeOpenLists() {
     const openLists = this.page.locator("u-datalist").filter({ visible: true });
     await expect(async () => {
-      await this.page.keyboard.press("Escape");
+      // Escape would close a surrounding dialog if no list is open
+      if ((await openLists.count()) > 0) {
+        await this.page.keyboard.press("Escape");
+      }
       await expect(openLists).toHaveCount(0, { timeout: 1000 });
       await this.page.waitForTimeout(300);
       expect(await openLists.count()).toBe(0);
@@ -955,25 +958,152 @@ export default class DatasetEditPage {
       .click();
   }
 
-  async fillRelationForm(data: { relationType: string; dataset: string }) {
-    const dialog = this.page.getByRole("dialog");
-    await dialog
+  async selectRelationType(relationType: string) {
+    const combobox = this.page
+      .getByRole("dialog")
       .getByRole("group", { name: "Relasjonstype" })
-      .getByRole("combobox")
+      .getByRole("combobox");
+    await combobox.click();
+    await combobox.fill(relationType);
+    await this.page
+      .getByRole("dialog")
+      .getByRole("option", { name: relationType })
       .click();
-    await dialog.getByRole("option", { name: data.relationType }).click();
-    await dialog
+  }
+
+  async selectRelationDatasets(datasets: string[], search?: string) {
+    const group = this.page
+      .getByRole("dialog")
+      .getByRole("group", { name: "Dataset" });
+    await group.getByRole("combobox").click();
+    for (const dataset of datasets) {
+      await group.getByPlaceholder("Søk").fill(search ?? dataset);
+      await this.page
+        .getByRole("dialog")
+        .getByRole("option", { name: dataset })
+        .click();
+    }
+    await this.closeOpenLists();
+  }
+
+  async clearRelationDatasetWithKeyboard() {
+    const input = this.relationDatasetInput();
+    await input.fill("");
+    // The first Backspace focuses the last chip, the second removes it
+    await input.press("Backspace");
+    const chip = this.relationDatasetChips().last();
+    await expect(chip).toBeFocused();
+    await chip.press("Backspace");
+    await expect(this.relationDatasetChips()).toHaveCount(0);
+  }
+
+  async dismissRelationForm(method: "cancel" | "close" | "escape") {
+    const dialog = this.page.getByRole("dialog");
+    const cancelButton = dialog.getByRole("button", { name: "Avbryt" });
+    if (method === "cancel") {
+      await cancelButton.click();
+    } else if (method === "close") {
+      await dialog.getByRole("button", { name: "Lukk dialogvindu" }).click();
+    } else {
+      // Move focus out of the combobox so Escape reaches the dialog
+      await cancelButton.focus();
+      await this.page.keyboard.press("Escape");
+    }
+    await expect(dialog).toBeHidden();
+  }
+
+  async expectRelationFormEmpty() {
+    await expect(
+      this.page
+        .getByRole("dialog")
+        .getByRole("group", { name: "Relasjonstype" })
+        .getByRole("combobox"),
+    ).toHaveValue("");
+    await expect(this.relationDatasetInput()).toHaveValue("");
+    await expect(this.relationDatasetChips()).toHaveCount(0);
+  }
+
+  async expectRelationOptionAlreadyRelated(dataset: string) {
+    await this.relationDatasetInput().click();
+    // Selected chips are also options, so only look inside the list
+    await expect(
+      this.page
+        .getByRole("dialog")
+        .locator("u-datalist")
+        .getByRole("option", { name: dataset }),
+    ).toContainText("Allerede lagt til");
+    await this.closeOpenLists();
+  }
+
+  private relationDatasetInput() {
+    return this.page
+      .getByRole("dialog")
       .getByRole("group", { name: "Dataset" })
-      .getByRole("combobox")
+      .getByRole("combobox");
+  }
+
+  private relationDatasetChips() {
+    return this.page
+      .getByRole("dialog")
+      .getByRole("group", { name: "Dataset" })
+      .locator("data");
+  }
+
+  async submitRelationForm() {
+    await this.page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Legg til" })
       .click();
-    await dialog
-      .getByRole("group", { name: "Dataset" })
-      .getByPlaceholder("Søk")
-      .fill(data.dataset);
-    const option = dialog.getByRole("option", { name: data.dataset });
-    await option.waitFor({ state: "visible", timeout: 5000 });
-    await option.click();
-    await dialog.getByRole("button", { name: "Legg til" }).click();
+  }
+
+  async submitRelationUpdate() {
+    await this.page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Oppdater" })
+      .click();
+  }
+
+  async fillRelationForm(data: {
+    relationType: string;
+    datasets: string[];
+    search?: string;
+  }) {
+    await this.selectRelationType(data.relationType);
+    await this.selectRelationDatasets(data.datasets, data.search);
+    await this.submitRelationForm();
+  }
+
+  async clickEditRelation(dataset: string) {
+    await this.relationRow(dataset)
+      .getByRole("button", { name: "Rediger" })
+      .click();
+  }
+
+  async expectRelationRow(relationType: string, dataset: string) {
+    await expect(this.relationRow(dataset)).toContainText(relationType);
+  }
+
+  async expectRelationRowCount(dataset: string, count: number) {
+    await expect(this.relationRow(dataset)).toHaveCount(count);
+  }
+
+  async expectRelationError(message: string) {
+    await expect(
+      this.page
+        .getByRole("dialog")
+        .getByRole("group", { name: "Dataset" })
+        .getByText(message),
+    ).toBeVisible();
+  }
+
+  private relationRow(dataset: string) {
+    return this.page
+      .getByRole("table")
+      .filter({
+        has: this.page.getByRole("columnheader", { name: "Relasjonstype" }),
+      })
+      .getByRole("row")
+      .filter({ hasText: dataset });
   }
 
   async fillRelatedResourceForm(data: {

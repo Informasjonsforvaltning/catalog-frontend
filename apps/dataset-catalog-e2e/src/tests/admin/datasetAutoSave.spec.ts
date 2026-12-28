@@ -5,6 +5,11 @@ import {
   createDataset,
   uniqueString,
 } from "../../utils/helpers";
+import {
+  mockDatasetSearch,
+  RELATION_DATASETS,
+  RELATION_SEARCH,
+} from "../../utils/dataset-search";
 import { accessRightPublic } from "@catalog-frontend/utils";
 import EditPage from "../../page-object-model/datasetEditPage";
 import DatasetDetailPage from "../../page-object-model/datasetDetailPage";
@@ -354,6 +359,130 @@ runTestAsAdmin(
 
     // Verify the distribution data was restored
     await expect(page.getByText(distributionData.title.nb)).toBeVisible();
+  },
+);
+
+runTestAsAdmin(
+  "should auto-save several selected relation datasets and restore all of them",
+  async ({ page, datasetsPage, playwright }) => {
+    await mockDatasetSearch(page);
+    const dataset = await createRandomDataset(playwright);
+    const datasets = RELATION_DATASETS.slice(0, 2);
+
+    const detailPage: DatasetDetailPage = datasetsPage.detailPage;
+    await detailPage.goto(process.env.E2E_CATALOG_ID as string, dataset.id);
+    await detailPage.clickEditButton();
+
+    const editPage: EditPage = datasetsPage.editPage;
+    await editPage.expectEditPageUrl(
+      process.env.E2E_CATALOG_ID as string,
+      dataset.id,
+    );
+
+    await editPage.clickAddRelation();
+    await editPage.selectRelationType("Refererer");
+    await editPage.selectRelationDatasets(datasets, RELATION_SEARCH);
+    await editPage.waitForAutoSaveToComplete();
+
+    // Don't submit the modal, just refresh the page
+    await page.reload();
+
+    await editPage.expectRestoreDialog();
+    await editPage.clickRestoreButton();
+
+    for (const title of datasets) {
+      await editPage.expectRelationRow("Refererer", title);
+    }
+  },
+);
+
+runTestAsAdmin(
+  "should not restore a relation that was dismissed with Escape",
+  async ({ page, datasetsPage, playwright }) => {
+    await mockDatasetSearch(page);
+    const dataset = await createRandomDataset(playwright);
+    const [relationDataset] = RELATION_DATASETS;
+
+    const detailPage: DatasetDetailPage = datasetsPage.detailPage;
+    await detailPage.goto(process.env.E2E_CATALOG_ID as string, dataset.id);
+    await detailPage.clickEditButton();
+
+    const editPage: EditPage = datasetsPage.editPage;
+    await editPage.expectEditPageUrl(
+      process.env.E2E_CATALOG_ID as string,
+      dataset.id,
+    );
+
+    await editPage.clickAddRelation();
+    await editPage.selectRelationType("Refererer");
+    await editPage.selectRelationDatasets([relationDataset], RELATION_SEARCH);
+    await editPage.dismissRelationForm("escape");
+
+    await page.reload();
+    await editPage.expectNoRestoreDialog();
+  },
+);
+
+runTestAsAdmin(
+  "should not restore a relation dataset that was removed again",
+  async ({ page, datasetsPage, playwright }) => {
+    await mockDatasetSearch(page);
+    const dataset = await createRandomDataset(playwright);
+    const [relationDataset] = RELATION_DATASETS;
+
+    const detailPage: DatasetDetailPage = datasetsPage.detailPage;
+    await detailPage.goto(process.env.E2E_CATALOG_ID as string, dataset.id);
+    await detailPage.clickEditButton();
+
+    const editPage: EditPage = datasetsPage.editPage;
+    await editPage.expectEditPageUrl(
+      process.env.E2E_CATALOG_ID as string,
+      dataset.id,
+    );
+
+    await editPage.clickAddRelation();
+    await editPage.selectRelationDatasets([relationDataset], RELATION_SEARCH);
+    await editPage.clearRelationDatasetWithKeyboard();
+
+    await page.reload();
+    await editPage.expectNoRestoreDialog();
+  },
+);
+
+runTestAsAdmin(
+  "should not duplicate an existing relation when restoring",
+  async ({ page, datasetsPage, playwright }) => {
+    await mockDatasetSearch(page);
+    const dataset = await createRandomDataset(playwright);
+    const [relationDataset] = RELATION_DATASETS;
+
+    const detailPage: DatasetDetailPage = datasetsPage.detailPage;
+    await detailPage.goto(process.env.E2E_CATALOG_ID as string, dataset.id);
+    await detailPage.clickEditButton();
+
+    const editPage: EditPage = datasetsPage.editPage;
+    await editPage.expectEditPageUrl(
+      process.env.E2E_CATALOG_ID as string,
+      dataset.id,
+    );
+
+    await editPage.clickAddRelation();
+    await editPage.fillRelationForm({
+      relationType: "Refererer",
+      datasets: [relationDataset],
+      search: RELATION_SEARCH,
+    });
+    await editPage.expectRelationRowCount(relationDataset, 1);
+
+    await editPage.clickAddRelation();
+    await editPage.selectRelationType("Refererer");
+    await editPage.selectRelationDatasets([relationDataset], RELATION_SEARCH);
+    await editPage.expectRelationError("Relasjonen finnes allerede for");
+
+    await page.reload();
+    await editPage.expectRestoreDialog();
+    await editPage.clickRestoreButton();
+    await editPage.expectRelationRowCount(relationDataset, 1);
   },
 );
 

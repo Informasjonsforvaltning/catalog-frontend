@@ -225,6 +225,12 @@ export default class DatasetDetailPage {
     await expect(this.page.getByText(type)).toBeVisible();
   }
 
+  async expectRelationRow(type: string, title: string) {
+    await expect(
+      this.page.getByRole("row").filter({ hasText: title }),
+    ).toContainText(type);
+  }
+
   // Concept section
   async expectConceptTitle(title: string) {
     await expect(this.page.getByText(title)).toBeVisible();

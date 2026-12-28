@@ -20,7 +20,6 @@ import {
   ReferenceData,
   StorageData,
   Distribution,
-  Reference,
   ApplicableLegislation,
 } from "@catalog-frontend/types";
 import {
@@ -43,6 +42,10 @@ import {
   confirmedMobilityDatasetSchema,
   draftDatasetSchema,
 } from "./utils/validation-schema";
+import {
+  applyReferenceDraft,
+  parseReferenceDraft,
+} from "./utils/reference-draft";
 import { AboutSection } from "./components/about-section";
 import ThemeSection from "./components/theme-section";
 import { ConceptSection } from "./components/concept-section";
@@ -364,12 +367,15 @@ export const DatasetForm = ({
               restoreReferenceData &&
               restoreReferenceData?.id === datasetId
             ) {
-              const referenceValues: { reference: Reference; index: number } =
-                restoreReferenceData.values;
-              setFieldValue(
-                `references[${referenceValues.index}]`,
-                referenceValues.reference,
+              const referenceDraft = parseReferenceDraft(
+                restoreReferenceData.values,
               );
+              if (referenceDraft) {
+                setFieldValue(
+                  "references",
+                  applyReferenceDraft(restoreValues.references, referenceDraft),
+                );
+              }
               // Delete reference data from secondary storage since it is merged with the main data
               autoSaveStorage?.deleteSecondary("reference");
             }
