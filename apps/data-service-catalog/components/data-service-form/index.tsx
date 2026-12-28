@@ -93,6 +93,7 @@ const DataServiceForm = ({
   const [validateOnChange, setValidateOnChange] = useState(false);
   const [isCanceled, setIsCanceled] = useState(false);
   const [ignoreRequired, setIgnoreRequired] = useState(false);
+  const ignoreRequiredChanged = useRef(false);
   const ignoreRequiredNewKey = "dataServiceForm.ignoreRequired.new";
   const ignoreRequiredKey = autoSaveId
     ? `dataServiceForm.ignoreRequired.${autoSaveId}`
@@ -196,11 +197,19 @@ const DataServiceForm = ({
   }, [ignoreRequiredKey, ignoreRequiredNewKey, autoSaveId]);
 
   const handleIgnoreRequiredChange = (checked: boolean) => {
+    ignoreRequiredChanged.current = true;
+    setValidateOnChange(true);
     setIgnoreRequired(checked);
     if (typeof sessionStorage !== "undefined") {
       sessionStorage.setItem(ignoreRequiredKey, String(checked));
     }
   };
+
+  useEffect(() => {
+    if (ignoreRequiredChanged.current) {
+      formikRef.current?.validateForm();
+    }
+  }, [ignoreRequired]);
 
   useEffect(() => {
     if (showSnackbarSuccessOnInit) {

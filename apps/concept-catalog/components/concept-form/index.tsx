@@ -106,7 +106,8 @@ const ConceptForm = ({
   const validateOnRender = Boolean(searchParams.get("validate"));
   const [validateOnChange, setValidateOnChange] = useState(validateOnRender);
   const [isCanceled, setIsCanceled] = useState(false);
-  const [ignoreRequired, setIgnoreRequired] = useState(true);
+  const [ignoreRequired, setIgnoreRequired] = useState(!validateOnRender);
+  const ignoreRequiredChanged = useRef(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
   const [showSnackbar, setShowSnackbar] = useState(false);
@@ -257,6 +258,18 @@ const ConceptForm = ({
       formikRef.current?.validateForm();
     }
   }, [validateOnRender]);
+
+  useEffect(() => {
+    if (ignoreRequiredChanged.current) {
+      formikRef.current?.validateForm();
+    }
+  }, [ignoreRequired]);
+
+  const handleIgnoreRequiredChange = (checked: boolean) => {
+    ignoreRequiredChanged.current = true;
+    setValidateOnChange(true);
+    setIgnoreRequired(checked);
+  };
 
   useEffect(() => {
     if (showSnackbarSuccessOnInit) {
@@ -835,7 +848,7 @@ const ConceptForm = ({
                               value="ignoreRequired"
                               checked={ignoreRequired}
                               onChange={(e) =>
-                                setIgnoreRequired(e.target.checked)
+                                handleIgnoreRequiredChange(e.target.checked)
                               }
                               label={
                                 localization.conceptForm.fieldLabel
