@@ -104,6 +104,20 @@ export default class ServicesPage {
     await spinner.waitFor({ state: "hidden", timeout: 10000 }).catch(() => {});
   }
 
+  public async sortBy(option: string) {
+    await this.page
+      .getByRole("combobox", { name: "Sortering" })
+      .selectOption({ label: option });
+  }
+
+  public async expectHitOrder(titles: string[]) {
+    await expect(
+      this.page.getByRole("link").filter({
+        hasText: new RegExp(titles.map((title) => `^${title}$`).join("|")),
+      }),
+    ).toHaveText(titles);
+  }
+
   public async clearFilters() {
     await this.statusFilterCompletedLocator().uncheck();
     await this.statusFilterDeprecatedLocator().uncheck();

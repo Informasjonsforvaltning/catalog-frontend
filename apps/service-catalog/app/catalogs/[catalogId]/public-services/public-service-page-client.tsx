@@ -19,6 +19,11 @@ import {
 import styles from "./public-service-page.module.css";
 import FilterChips from "../../../../components/filter-chips";
 import { PlusCircleIcon } from "@navikt/aksel-icons";
+import {
+  ServiceSortSelect,
+  ServiceSortType,
+  sortServices,
+} from "../../../../components/service-sort";
 
 interface Props {
   services: Service[];
@@ -37,6 +42,7 @@ const PublicServicePageClient = ({
   const [statusFilters, setStatusFilters] = useState<string[]>([]);
   const [publicationFilters, setPublicationFilters] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [sort, setSort] = useState<ServiceSortType>("");
 
   const filterServices = () => {
     let filtered = services;
@@ -67,8 +73,8 @@ const PublicServicePageClient = ({
 
   useEffect(() => {
     const filteredServices = filterServices();
-    setFilteredServices(filteredServices);
-  }, [statusFilters, publicationFilters, searchQuery]);
+    setFilteredServices(sortServices(filteredServices, sort));
+  }, [statusFilters, publicationFilters, searchQuery, sort]);
 
   const removeFilter = (filterName: string, filterType: FilterType) => {
     switch (filterType) {
@@ -97,6 +103,7 @@ const PublicServicePageClient = ({
             placeholder={localization.search.searchForPublicService}
             onSearch={(value) => setSearchQuery(value)}
           />
+          <ServiceSortSelect value={sort} onChange={setSort} />
           {hasWritePermission && (
             <LinkButton href={`/catalogs/${catalogId}/public-services/new`}>
               <PlusCircleIcon />
