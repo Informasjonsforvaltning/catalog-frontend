@@ -4,6 +4,7 @@ import { expect, runTestAsAdmin } from "../../fixtures/basePage";
 import {
   adminAuthFile,
   createService,
+  deleteService,
   publishService,
   ServiceStatus,
   uniqueString,
@@ -452,3 +453,55 @@ runTestAsAdmin(
     }
   },
 );
+
+runTestAsAdmin("test sorting", async ({ servicesPage, playwright }) => {
+  const apiRequestContext = await playwright.request.newContext({
+    storageState: adminAuthFile,
+  });
+  const prefix = uniqueString("sortering");
+  const ids: string[] = [];
+
+  try {
+    for (const suffix of ["b", "a", "c"]) {
+      const created = await createService(apiRequestContext, {
+        title: { nb: `${prefix}_${suffix}` },
+      });
+      ids.push(created.id);
+    }
+
+    await servicesPage.goto();
+    await servicesPage.search(prefix);
+
+    await servicesPage.sortBy("Tittel A-Å");
+    await servicesPage.expectHitOrder([
+      `${prefix}_a`,
+      `${prefix}_b`,
+      `${prefix}_c`,
+    ]);
+
+    await servicesPage.sortBy("Tittel Å-A");
+    await servicesPage.expectHitOrder([
+      `${prefix}_c`,
+      `${prefix}_b`,
+      `${prefix}_a`,
+    ]);
+
+    await servicesPage.sortBy("Sist endret først");
+    await servicesPage.expectHitOrder([
+      `${prefix}_c`,
+      `${prefix}_a`,
+      `${prefix}_b`,
+    ]);
+
+    await servicesPage.sortBy("Eldst først");
+    await servicesPage.expectHitOrder([
+      `${prefix}_b`,
+      `${prefix}_a`,
+      `${prefix}_c`,
+    ]);
+  } finally {
+    for (const id of ids) {
+      await deleteService(apiRequestContext, id);
+    }
+  }
+});

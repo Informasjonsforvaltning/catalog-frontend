@@ -5,6 +5,7 @@ export interface Service extends ServiceToBeCreated {
   id: string;
   catalogId: string;
   published: boolean;
+  lastModified?: string;
 }
 
 export interface ServiceToBeCreated {
