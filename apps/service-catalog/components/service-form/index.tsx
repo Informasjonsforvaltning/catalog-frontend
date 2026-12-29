@@ -151,6 +151,7 @@ export const ServiceForm = (props: ServiceFormProps) => {
   const [isCanceled, setIsCanceled] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [ignoreRequired, setIgnoreRequired] = useState(true);
+  const ignoreRequiredChanged = useRef(false);
   const [validateOnChange, setValidateOnChange] = useState(false);
   const [showSnackbar, setShowSnackbar] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
@@ -189,9 +190,17 @@ export const ServiceForm = (props: ServiceFormProps) => {
         severity: "danger",
       });
     } else {
+      ignoreRequiredChanged.current = true;
+      setValidateOnChange(true);
       setIgnoreRequired(newValue);
     }
   };
+
+  useEffect(() => {
+    if (ignoreRequiredChanged.current) {
+      formikRef.current?.validateForm();
+    }
+  }, [ignoreRequired]);
 
   const handleCancel = () => {
     setShowCancelConfirm(true);

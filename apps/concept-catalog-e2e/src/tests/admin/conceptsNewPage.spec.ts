@@ -72,6 +72,67 @@ runTestAsAdmin(
 );
 
 runTestAsAdmin(
+  "should validate required fields when ignore required is unchecked",
+  async ({ conceptsPage, playwright }) => {
+    const apiRequestContext = await playwright.request.newContext({
+      storageState: adminAuthFile,
+    });
+    const term = uniqueString("avkrysning_nb");
+    const id = await createConcept(apiRequestContext, {
+      anbefaltTerm: { navn: { nb: term, nn: "", en: "" } },
+    });
+
+    try {
+      await conceptsPage.editPage.goto(id);
+      const formError = conceptsPage.page.getByText(
+        "Skjemaet inneholder feil. Sjekk feltene i rødt.",
+      );
+      await expect(formError).toHaveCount(0);
+
+      await conceptsPage.page
+        .getByRole("checkbox", { name: "Ignorer påkrevde felt" })
+        .uncheck();
+
+      await expect(formError).toBeVisible();
+    } finally {
+      await deleteConcept(apiRequestContext, id);
+    }
+  },
+);
+
+runTestAsAdmin(
+  "should validate required fields when opened from the publish warning",
+  async ({ conceptsPage, playwright }) => {
+    const apiRequestContext = await playwright.request.newContext({
+      storageState: adminAuthFile,
+    });
+    const term = uniqueString("rediger_nb");
+    const id = await createConcept(apiRequestContext, {
+      anbefaltTerm: { navn: { nb: term, nn: "", en: "" } },
+    });
+
+    try {
+      await conceptsPage.page.goto(
+        `/catalogs/${catalogId()}/concepts/${id}/edit?validate=1`,
+      );
+
+      await expect(
+        conceptsPage.page.getByRole("checkbox", {
+          name: "Ignorer påkrevde felt",
+        }),
+      ).not.toBeChecked();
+      await expect(
+        conceptsPage.page.getByText(
+          "Skjemaet inneholder feil. Sjekk feltene i rødt.",
+        ),
+      ).toBeVisible();
+    } finally {
+      await deleteConcept(apiRequestContext, id);
+    }
+  },
+);
+
+runTestAsAdmin(
   "should not allow publishing a concept with missing required fields",
   async ({ conceptsPage, playwright }) => {
     const apiRequestContext = await playwright.request.newContext({
