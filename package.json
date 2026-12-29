@@ -70,7 +70,7 @@
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^9.39.2",
     "@graphql-codegen/cli": "^6.3.1",
-    "@graphql-codegen/typescript-react-query": "^6.1.2",
+    "@graphql-codegen/typescript-react-query": "^8.0.0",
     "@nx/devkit": "22.7.10",
     "@nx/eslint": "22.7.10",
     "@nx/eslint-plugin": "22.7.10",
