@@ -396,6 +396,14 @@ export const draftDatasetSchema = Yup.object().shape({
     ),
   contactPoints: contactPointDraftValidationSchema,
   costs: Yup.array().of(costValidationSchema()),
+  qualifiedAttributions: Yup.array()
+    .of(Yup.string())
+    .test(
+      "not-publisher",
+      localization.datasetForm.validation.qualifiedAttributionIsPublisher,
+      (value, context) =>
+        !context.parent.catalogId || !value?.includes(context.parent.catalogId),
+    ),
 });
 
 export const confirmedDatasetSchema = draftDatasetSchema.shape({

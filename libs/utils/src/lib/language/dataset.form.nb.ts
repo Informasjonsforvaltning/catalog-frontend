@@ -75,7 +75,7 @@ Dersom man velger en åpen lisens, vil datasettet bli merket med "Åpne data".`,
     availability:
       "Dersom datasettets tilgangsnivå har avvik eller tilleggsopplysninger, bør det oppgis her.",
     qualifiedAttributions:
-      "En aktør som har en eller annen form for ansvar for datasettet, men som ikke er en utgiver eller produsent. Dette kan for eksempel være en distributør.",
+      "En aktør som har en eller annen form for ansvar for datasettet, for eksempel en distributør. Utgiver og produsent skal ikke legges til her.",
     relevance:
       "Dersom det er bruksområder datasettet er spesielt egnet for eller ikke egnet for, bør det oppgis her.",
     qualityAnnotations:
@@ -241,6 +241,8 @@ Dersom man velger en åpen lisens, vil datasettet bli merket med "Åpne data".`,
       "Datasettet må være avpublisert for å kunne aktivere 'Ignorer påkrevde felt'. Avpublisering gjøres fra detaljsiden.",
   },
   validation: {
+    qualifiedAttributionIsPublisher:
+      "Utgiveren kan ikke legges til som annen ansvarlig aktør.",
     title: "Tittelen må være minst 3 karakterer lang.",
     titleRequired: "Tittel er påkrevd.",
     descriptionRequired: "Beskrivelse er påkrevd.",

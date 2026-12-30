@@ -2,6 +2,7 @@ import { localization } from "@catalog-frontend/utils";
 import { Schema } from "yup";
 import {
   distributionModalSchema,
+  draftDatasetSchema,
   editReferenceSchema,
   mobilityDistributionSectionSchema,
   referenceBatchSchema,
@@ -187,5 +188,32 @@ describe("editReferenceSchema", () => {
       localization.datasetForm.validation.relation,
       localization.datasetForm.validation.relation,
     ]);
+  });
+});
+
+describe("draftDatasetSchema qualifiedAttributions", () => {
+  const dataset = {
+    catalogId: "123456789",
+    title: { nb: "Tittel" },
+  };
+
+  it("rejects the publisher as qualified attribution", async () => {
+    expect(
+      await validationErrors(draftDatasetSchema, {
+        ...dataset,
+        qualifiedAttributions: ["987654321", "123456789"],
+      }),
+    ).toEqual([
+      localization.datasetForm.validation.qualifiedAttributionIsPublisher,
+    ]);
+  });
+
+  it("accepts other organizations", async () => {
+    expect(
+      await validationErrors(draftDatasetSchema, {
+        ...dataset,
+        qualifiedAttributions: ["987654321"],
+      }),
+    ).toEqual([]);
   });
 });
