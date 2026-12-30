@@ -19,13 +19,15 @@ import {
 } from "../../../hooks/useEnhetsregister";
 import { useFormikContext } from "formik";
 import { useMemo, useState } from "react";
+import { useParams } from "next/navigation";
 
 export const QualifiedAttributionsSection = ({
   ref,
 }: {
   ref: React.RefObject<HTMLInputElement>;
 }) => {
-  const { setFieldValue, values } = useFormikContext<Dataset>();
+  const { setFieldValue, values, errors } = useFormikContext<Dataset>();
+  const { catalogId } = useParams<{ catalogId: string }>();
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const { data: selectedEnheter } = useSearchEnheterByOrgNmbs(
@@ -40,7 +42,9 @@ export const QualifiedAttributionsSection = ({
         ...new Map(
           [
             ...(selectedEnheter ?? []),
-            ...(enheter ?? []),
+            ...(enheter ?? []).filter(
+              (item) => item.organisasjonsnummer !== catalogId,
+            ),
             ...(values.qualifiedAttributions ?? []).map((orgNmb) => {
               const foundItem =
                 selectedEnheter?.find(
@@ -60,7 +64,7 @@ export const QualifiedAttributionsSection = ({
         label: org.navn ?? org.organisasjonsnummer,
         description: org.organisasjonsnummer,
       })),
-    [enheter, selectedEnheter, values.qualifiedAttributions],
+    [enheter, selectedEnheter, values.qualifiedAttributions, catalogId],
   );
 
   const selectedAttributions = useMemo(
@@ -103,6 +107,11 @@ export const QualifiedAttributionsSection = ({
         </Fieldset.Legend>
         <SearchSuggestionSelect
           emptyMessage={emptyMessage}
+          error={
+            typeof errors.qualifiedAttributions === "string"
+              ? errors.qualifiedAttributions
+              : undefined
+          }
           inputRef={ref}
           isFetching={searching}
           multiple
