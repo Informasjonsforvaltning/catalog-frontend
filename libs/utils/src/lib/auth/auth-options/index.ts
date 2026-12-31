@@ -30,8 +30,9 @@ const refreshToken = async (token: any) => {
 
       if (!response.ok) throw tokens;
 
+      const { error: _error, refreshError: _refreshError, ...rest } = token;
       return {
-        ...token,
+        ...rest,
         access_token: tokens.access_token,
         expires_at: Math.floor(Date.now() / 1000 + Number(tokens.expires_in)),
         refresh_token: tokens.refresh_token ?? token.refresh_token,
