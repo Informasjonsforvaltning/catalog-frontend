@@ -1,6 +1,7 @@
 import { Cost } from "@catalog-frontend/types";
 import { Card, Link, List, Paragraph } from "@digdir/designsystemet-react";
 import { getTranslateText } from "@catalog-frontend/utils";
+import { IsDefinedByItems } from "./is-defined-by-items";
 import styles from "./costs.module.scss";
 
 type Props = {
@@ -30,6 +31,7 @@ export const CostList = ({ costs, language }: Props) => {
                   </Link>
                 </List.Item>
               ))}
+              <IsDefinedByItems isDefinedBy={cost?.isDefinedBy} />
             </List.Unordered>
             <Paragraph>
               {getTranslateText(cost?.description, language)}

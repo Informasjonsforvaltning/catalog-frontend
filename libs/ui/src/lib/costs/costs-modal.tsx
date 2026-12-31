@@ -27,6 +27,7 @@ import { SingleSuggestionSelect } from "../single-suggestion-select";
 import { TextareaWithPrefix } from "../textarea-with-prefix";
 import { TitleWithHelpTextAndTag } from "../title-with-help-text-and-tag";
 import { costValidationSchema } from "./cost-validation-schema";
+import { IsDefinedByField } from "./is-defined-by-field";
 import styles from "./costs.module.scss";
 
 const DEFAULT_CURRENCY =
@@ -37,6 +38,7 @@ type CostsModalProps = {
   onSuccess: (values: Cost) => void;
   template: Cost;
   currencies?: ReferenceDataCode[];
+  showIsDefinedBy?: boolean;
 };
 
 export const CostsModal = ({
@@ -44,6 +46,7 @@ export const CostsModal = ({
   type,
   onSuccess,
   currencies,
+  showIsDefinedBy = false,
 }: CostsModalProps) => {
   const [validateOnChange, setValidateOnChange] = useState(false);
   const [showValueField, setShowValueField] = useState(false);
@@ -96,10 +99,9 @@ export const CostsModal = ({
     }
 
     return {
+      ...formValues,
       currency: undefined,
       value: undefined,
-      documentation: formValues.documentation,
-      description: formValues.description,
     };
   };
 
@@ -254,6 +256,13 @@ export const CostsModal = ({
                   </Fieldset>
 
                   <FieldsetDivider />
+
+                  {showIsDefinedBy && (
+                    <>
+                      <IsDefinedByField />
+                      <FieldsetDivider />
+                    </>
+                  )}
 
                   <FormikLanguageFieldset
                     name="description"

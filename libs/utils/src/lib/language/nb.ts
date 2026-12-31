@@ -701,6 +701,8 @@ ___Merk:__ Maksimal filstørrelse for opplastning er {0} MB. CSV/JSON-filer kan 
       costDescription: "Brukes til å oppgi en tekstlig beskrivelse av gebyret.",
       costDocumentation:
         "Brukes til å referere til en side eller et dokument som beskriver prismodell/beregningsgrunnlag. I tillegg til å dokumentere beregningsgrunnlaget, kan denne egenskapen brukes i tilfeller der det ikke bare er ett beløp, men en komplisert prismodell avhengig av f.eks. mengde data, hyppighet av oppslag/nedlasting osv. Selv om hverken beløp eller dokumentasjon er obligatorisk, SKAL minst én av dem brukes.",
+      costIsDefinedBy:
+        "Virksomheten som har fastsatt gebyret. Søk etter virksomheten med navn eller organisasjonsnummer.",
       costValue:
         "Brukes til å oppgi gebyrbeløpet. Selv om hverken beløp eller dokumentasjon er obligatorisk, SKAL minst én av dem brukes. Valutaverdien velges fra EUs kontrollerte vokabular _Valuta_.",
     },
@@ -708,7 +710,11 @@ ___Merk:__ Maksimal filstørrelse for opplastning er {0} MB. CSV/JSON-filer kan 
       costs: "Gebyr",
       costDescription: "Beskrivelse av gebyret",
       costDocumentation: "Dokumentasjon",
+      costIsDefinedBy: "Er bestemt av",
       costValue: "Beløp",
+    },
+    errors: {
+      isDefinedBy: "Kunne ikke hente virksomheter fra Enhetsregisteret.",
     },
     validation: {
       costValueRequiredWhenMissingDoc:

@@ -5,4 +5,5 @@ export type Cost = {
   description?: LocalizedStrings;
   documentation?: string[];
   currency?: string;
+  isDefinedBy?: string[];
 };
