@@ -7,6 +7,7 @@ import { useFormikContext } from "formik";
 import { DeleteButton } from "../button";
 import { TitleWithHelpTextAndTag } from "../title-with-help-text-and-tag";
 import { CostsModal } from "./costs-modal";
+import { IsDefinedByItems } from "./is-defined-by-items";
 import styles from "./costs.module.scss";
 
 type CostsFormValues = {
@@ -16,6 +17,7 @@ type CostsFormValues = {
 type Props = {
   currencies?: ReferenceDataCode[];
   helpText?: string;
+  showIsDefinedBy?: boolean;
 };
 
 const CURRENCY_PRIORITY = [
@@ -49,7 +51,11 @@ const sortCurrencies = (currencies?: ReferenceDataCode[]) => {
   });
 };
 
-export const CostsTable = ({ currencies, helpText }: Props) => {
+export const CostsTable = ({
+  currencies,
+  helpText,
+  showIsDefinedBy = false,
+}: Props) => {
   const { values, setFieldValue } = useFormikContext<CostsFormValues>();
   const sortedCurrencies = sortCurrencies(currencies);
 
@@ -83,12 +89,14 @@ export const CostsTable = ({ currencies, helpText }: Props) => {
                   </Link>
                 </List.Item>
               ))}
+              <IsDefinedByItems isDefinedBy={item?.isDefinedBy} />
             </List.Unordered>
             <div>
               <CostsModal
                 template={item}
                 type="edit"
                 currencies={sortedCurrencies}
+                showIsDefinedBy={showIsDefinedBy}
                 onSuccess={(updatedItem: Cost) =>
                   setFieldValue(`costs[${i}]`, updatedItem)
                 }
@@ -119,6 +127,7 @@ export const CostsTable = ({ currencies, helpText }: Props) => {
           template={{ description: {} }}
           type="new"
           currencies={sortedCurrencies}
+          showIsDefinedBy={showIsDefinedBy}
           onSuccess={(formValues) =>
             setFieldValue(
               values.costs && values.costs.length > 0

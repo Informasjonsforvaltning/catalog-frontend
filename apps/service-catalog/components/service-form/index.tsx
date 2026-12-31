@@ -627,6 +627,7 @@ export const ServiceForm = (props: ServiceFormProps) => {
                     <CostsTable
                       currencies={currencies}
                       helpText={localization.serviceForm.helptext.costs}
+                      showIsDefinedBy
                     />
                   </FormLayout.Section>
 
